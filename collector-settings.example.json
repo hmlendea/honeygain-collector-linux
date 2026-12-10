@@ -1,0 +1,13 @@
+{
+  "deviceName": "my-linux-host",
+  "orchestratorUrl": "https://orchestrator.example.com",
+  "orchestratorApiKey": "",
+  "retryIntervalMinutes": 10,
+  "registryHost": "registry-1.docker.io",
+  "registryAuthenticationHost": "auth.docker.io",
+  "registryServiceName": "registry.docker.io",
+  "imageRepository": "honeygain/honeygain",
+  "imageTag": "latest",
+  "maximumExtractedBytes": 4294967296,
+  "maximumArchiveEntries": 200000
+}
