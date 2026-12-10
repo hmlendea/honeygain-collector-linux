@@ -2,7 +2,7 @@
 
 ## Configure
 
-Create `collector-settings.json` beside the executable with the device name, the orchestrator URL, and the orchestrator API key.
+Edit `appsettings.json` beside the executable and set the `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` values under the `collectorSettings` section.
 
 ## Run
 

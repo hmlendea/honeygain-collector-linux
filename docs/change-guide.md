@@ -14,7 +14,7 @@ Update the registry models, the address construction, the extraction, the runtim
 
 ## Settings
 
-When adding or renaming persisted keys, update `CollectorSettings`, the `JsonSettingsStore` copying and merging, the tests, the README configuration, and this documentation. Treat the JSON shape as user data.
+When adding or renaming a configuration key, update `CollectorSettings`, the shipped `appsettings.json`, the tests, the README configuration, and this documentation. Treat the shipped `appsettings.json` as user data.
 
 ## Logging
 

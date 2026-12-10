@@ -21,4 +21,4 @@ The release helper publishes the `linux-arm`, `linux-arm64`, and `linux-x64` run
 
 ## Runtime deployment
 
-Extract the release archive on the host, create `collector-settings.json`, and run the executable directly or under a service manager. The application data resides beside the executable and is removed by deleting that directory.
+Extract the release archive on the host, edit `appsettings.json`, and run the executable directly or under a service manager. The application stores its images and log beside the executable, or below `storageDirectory` when that setting is present, and deleting that directory removes the local artefacts.

@@ -4,10 +4,10 @@
 
 1. Download the archive for the processor architecture of the host from the latest GitHub release.
 2. Extract the archive into a directory that the operator may write to.
-3. Create `collector-settings.json` beside the executable and complete the `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` keys.
+3. Edit `appsettings.json` beside the executable and set `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` under the `collectorSettings` section.
 4. Run the executable. Stop it with `Ctrl+C`.
 
-The orchestrator supplies the HoneyGain credentials for each run, so the account password is not stored in `collector-settings.json`.
+The orchestrator supplies the HoneyGain credentials for each run, so the account password is not stored in `appsettings.json`.
 
 ## Build locally
 

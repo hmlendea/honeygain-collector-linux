@@ -3,7 +3,11 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Microsoft.Extensions.Configuration;
+
 using HoneyGainCollector.Core.Configuration;
+
+using NuciLog.Configuration;
 
 namespace HoneyGainCollector
 {
@@ -20,19 +24,29 @@ namespace HoneyGainCollector
         public static async Task<int> Main(string[] args)
         {
             string baseDirectory = AppContext.BaseDirectory;
-            CollectorSettings settings = new JsonSettingsStore(baseDirectory, new CollectorSettings()).Load();
+            IConfiguration configuration = new ConfigurationBuilder()
+                .SetBasePath(baseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+                .AddEnvironmentVariables()
+                .Build();
+
+            CollectorSettings settings = new();
+            configuration.GetSection(CollectorSettings.SectionName).Bind(settings);
+
+            NuciLoggerSettings loggerSettings = new();
+            configuration.GetSection(nameof(NuciLoggerSettings)).Bind(loggerSettings);
 
             if (HasHelp(args))
             {
                 Console.WriteLine(
-                    "Edit collector-settings.json beside the executable, then run the collector. Use Ctrl+C to stop it.");
+                    "Edit appsettings.json beside the executable, then run the collector. Use Ctrl+C to stop it.");
                 return 0;
             }
 
             if (!settings.HasCredentials)
             {
                 Console.Error.WriteLine(
-                    "Configure deviceName, orchestratorUrl, and orchestratorApiKey in collector-settings.json.");
+                    "Configure collectorSettings in appsettings.json.");
                 return 2;
             }
 
@@ -54,7 +68,7 @@ namespace HoneyGainCollector
 
             try
             {
-                using LinuxCollectorRuntime runtime = new(baseDirectory, settings);
+                using LinuxCollectorRuntime runtime = new(baseDirectory, settings, loggerSettings);
                 await runtime.RunContinuouslyAsync(cancellation.Token).ConfigureAwait(false);
 
                 return 0;

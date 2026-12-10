@@ -1,7 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Microsoft.Extensions.Configuration;
 
 using HoneyGainCollector.Core.Configuration;
 using HoneyGainCollector.Core.IntegrationTests.TestUtilities;
@@ -111,15 +112,27 @@ namespace HoneyGainCollector.Core.IntegrationTests.Configuration
         }
 
         [Test]
-        public async Task GivenAValidSettingsFile_WhenLoadedAndRun_ThenThePipelineUsesThePersistedValues()
+        public void GivenTheShippedSettings_WhenBoundingTheConfiguration_ThenThePlaceholdersAndDefaultsAreLoaded()
         {
-            JsonSettingsStore store = new(directory.Path, new CollectorSettings());
-            store.Save(ValidSettings);
-            CollectorSettings loaded = store.Load();
+            ConfigurationBuilder builder = new();
+            builder.SetBasePath(TestContext.CurrentContext.TestDirectory);
+            builder.AddJsonFile("appsettings.json", optional: false, reloadOnChange: false);
+            IConfiguration configuration = builder.Build();
 
-            Assert.That(
-                async () => await collector.RunAsync(loaded, CancellationToken.None),
-                Throws.Nothing);
+            CollectorSettings settings = new();
+            configuration.GetSection(CollectorSettings.SectionName).Bind(settings);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(settings.DeviceName, Is.EqualTo("my-linux-host"));
+                Assert.That(settings.OrchestratorUrl, Is.EqualTo("[[HONEYGAIN_GATHERERS_ORCHESTRATOR_BASE_URL]]"));
+                Assert.That(settings.OrchestratorApiKey, Is.EqualTo("[[HONEYGAIN_GATHERERS_ORCHESTRATOR_API_KEY]]"));
+                Assert.That(settings.RetryIntervalMinutes, Is.EqualTo(10));
+                Assert.That(settings.RegistryHost, Is.EqualTo("registry-1.docker.io"));
+                Assert.That(settings.ImageRepository, Is.EqualTo("honeygain/honeygain"));
+                Assert.That(settings.ImageTag, Is.EqualTo("latest"));
+                Assert.That(settings.StorageDirectory, Is.Empty);
+            });
         }
 
         private static void Validate(Action<CollectorSettings> change, string expectedParameterName)

@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Malformed or unreadable settings JSON is ignored and defaults are returned. Invalid values are rejected by `CollectorSettings.Validate`. The process does not start the loop when the required device name, orchestrator URL, or API key is absent, and it returns exit code `2`.
+The configuration is bound from `appsettings.json` at start-up; a missing file or malformed JSON prevents the process from starting. Invalid values are rejected by `CollectorSettings.Validate`. The process does not start the loop when the required device name, orchestrator URL, or API key is absent, and it returns exit code `2`.
 
 ## Network
 

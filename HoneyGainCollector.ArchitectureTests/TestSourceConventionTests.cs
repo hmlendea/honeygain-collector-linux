@@ -98,7 +98,7 @@ namespace HoneyGainCollector.ArchitectureTests
             string[] fixtures = IntegrationTestSources
                 .Where(source => source.Contains("Storage/", StringComparison.Ordinal) ||
                     source.Contains("EndToEnd", StringComparison.Ordinal) ||
-                    source.Contains("Configuration/JsonSettingsStore", StringComparison.Ordinal))
+                    source.Contains("Configuration/CollectorSettingsIntegration", StringComparison.Ordinal))
                 .ToArray();
 
             Assert.That(fixtures, Is.Not.Empty, "No integration-test fixtures were embedded.");

@@ -9,6 +9,7 @@
 - The expected entry point is `app/honeygain` under the extracted root.
 - The process receives the account values in the documented argument order and environment variable names.
 - Cancellation stops waiting, retries, and process observation without treating cancellation as an error.
-- Settings files use camelCase keys and tolerate missing keys by applying defaults.
+- Configuration is bound from `appsettings.json` with case-insensitive camelCase keys, and missing keys apply their defaults.
+- Downloaded images and logs are written below `storageDirectory` when it is set, and below the executable directory otherwise.
 - Logging failure does not interrupt the collector.
 - The orchestrator API key and the account password must not be persisted in logs.

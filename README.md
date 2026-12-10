@@ -50,7 +50,7 @@ A Linux console application that downloads the latest `honeygain/honeygain` imag
 - **Architecture matching** — `arm`, `arm64`, and `x64` hosts select the matching `linux/arm`, `linux/arm64`, or `linux/amd64` manifest.
 - **Bounded extraction** — the total extracted size, the entry count, and the compression ratio are capped, and every entry is verified to remain inside the runtime root.
 - **Symbolic link handling** — absolute targets are retained inside the extracted file system, while relative targets are validated against the runtime root.
-- **Configuration file** — the device name, the orchestrator endpoint, the account assignment key, the retry interval, and the extraction bounds are edited in `collector-settings.json`.
+- **Configuration file** — the device name, the orchestrator endpoint, the account assignment key, the retry interval, the storage directory, and the extraction bounds are edited in `appsettings.json`.
 - **Supervised execution** — the extracted program is started as a native Linux child process, its output is forwarded to the log, and it is restarted after a configurable interval.
 - **Graceful shutdown** — `Ctrl+C` cancels the download, the extraction, the retry delay, and the observation of the child process.
 - **Single stored image** — only the latest image version is kept; when a new digest is extracted the previous version is removed automatically.
@@ -62,7 +62,7 @@ A Linux console application that downloads the latest `honeygain/honeygain` imag
 ./HoneyGainCollector
 ```
 
-The collector reads `collector-settings.json` from its own directory, and stops cleanly with `Ctrl+C`.
+The collector reads `appsettings.json` from its own directory, and stops cleanly with `Ctrl+C`.
 
 ## ⚠️ Known Limitations
 
@@ -88,31 +88,31 @@ The collector reads `collector-settings.json` from its own directory, and stops 
 
 1. Download the archive for the processor architecture of the host from the [latest release](https://github.com/hmlendea/honeygain-collector-linux/releases/latest). The release contains the `linux-arm`, `linux-arm64`, and `linux-x64` archives.
 2. Extract the archive into a directory that the collector may write to.
-3. Create `collector-settings.json` beside the executable, as described in [Configuration](#configuration).
+3. Edit `appsettings.json` beside the executable, as described in [Configuration](#configuration).
 4. Run the executable, or install it as a service as described in [Deployment](#deployment).
 
 The repository does not publish a package-manager installation route, so no package-manager command applies.
 
 ## ⚙️ Configuration
 
-The collector reads `collector-settings.json` from the directory that contains the executable. The defaults below apply to every key that the file does not contain, and the file is never rewritten by the collector.
+The collector binds its configuration from `appsettings.json`, which is read from the directory that contains the executable. The defaults below apply to every key that the file does not contain, and the file is never rewritten by the collector.
 
 ### Configuration Files
 
 | File | Scope | Purpose |
 |------|-------|---------|
-| `collector-settings.json` | The collector directory | Account assignment, image selection, resource bounds, and retry interval. |
-| `collector-settings.example.json` | The repository root | A template that documents every recognised key without holding any secret. |
+| `appsettings.json` | The collector directory | Account assignment, image selection, resource bounds, retry interval, and storage directory. |
 
 ### Settings
 
-The subsequent settings are recognised:
+The subsequent settings are recognised under the `collectorSettings` section:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Account | `deviceName` | `string` | — | Yes | The device name that the orchestrator assigns to this host. |
 | Account | `orchestratorUrl` | `string` | — | Yes | The absolute HTTPS address of the gatherers orchestrator. |
 | Account | `orchestratorApiKey` | `string` | — | Yes | The bearer key that authorises the account request. |
 | Behaviour | `retryIntervalMinutes` | `int` | `10` | No | The interval between a failure or an exit and the next run. |
+| Storage | `storageDirectory` | `string` | — | No | The directory that holds the images and the logs; empty stores them beside the executable. |
 | Image | `registryHost` | `string` | `registry-1.docker.io` | No | The host that serves manifests and layers. |
 | Image | `registryAuthenticationHost` | `string` | `auth.docker.io` | No | The host that issues the anonymous pull token. |
 | Image | `registryServiceName` | `string` | `registry.docker.io` | No | The service name that the token request declares. |
@@ -125,9 +125,9 @@ The subsequent settings are recognised:
 
 | Platform or Scope | Location | Contents |
 |-------------------|----------|----------|
-| Collector directory | `collector-settings.json` | Account assignment and configuration. |
-| Collector directory | `images/linux-<architecture>-<digest>/rootfs` | Extracted image versions. |
-| Collector directory | `logs/collector.log` | Activity log and forwarded program output. |
+| Collector directory | `appsettings.json` | Account assignment and configuration. |
+| `storageDirectory`, or the collector directory | `images/linux-<architecture>-<digest>/rootfs` | Extracted image versions. |
+| `storageDirectory`, or the collector directory | `logs/collector.log` | Activity log and forwarded program output. |
 
 ## 🛡️ Privacy and Data
 
@@ -137,7 +137,7 @@ For the detailed description of how the application handles privacy and personal
 
 | Data | Purpose | Storage | Retention | Optional |
 |------|---------|---------|-----------|----------|
-| Device name, orchestrator URL, and API key | Account assignment | `collector-settings.json` | Until the operator changes the file | No |
+| Device name, orchestrator URL, and API key | Account assignment | `appsettings.json` | Until the operator changes the file | No |
 | Image digest and extracted files | Running the program | `images/` | Until a newer digest replaces the previous image | No |
 | Activity log | Diagnostics | `logs/collector.log` | Rotated by the configured retention | No |
 
@@ -222,7 +222,7 @@ See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, 
 
 ## 🚢 Deployment
 
-The collector is deployed as a self-contained directory that contains the executable, its managed dependencies, and `collector-settings.json`. It writes its images and log beside the executable, so the directory must remain writable by the service user.
+The collector is deployed as a self-contained directory that contains the executable, its managed dependencies, and `appsettings.json`. It writes its images and log beside the executable unless `storageDirectory` redirects them, so the chosen storage directory must remain writable by the service user.
 
 A systemd unit that keeps the collector running is:
 

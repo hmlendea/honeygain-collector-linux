@@ -84,7 +84,8 @@ namespace HoneyGainCollector.Core.Configuration
                 RegistryAuthenticationHost = source.RegistryAuthenticationHost,
                 RegistryHost = source.RegistryHost,
                 RegistryServiceName = source.RegistryServiceName,
-                RetryIntervalMinutes = source.RetryIntervalMinutes
+                RetryIntervalMinutes = source.RetryIntervalMinutes,
+                StorageDirectory = source.StorageDirectory
             };
 
         private static void Merge(CollectorSettings target, CollectorSettings source)
@@ -95,6 +96,7 @@ namespace HoneyGainCollector.Core.Configuration
             target.MaximumArchiveEntries = source.MaximumArchiveEntries;
             target.MaximumExtractedBytes = source.MaximumExtractedBytes;
             target.RetryIntervalMinutes = source.RetryIntervalMinutes;
+            target.StorageDirectory = source.StorageDirectory;
 
             if (!string.IsNullOrWhiteSpace(source.ImageRepository))
             {

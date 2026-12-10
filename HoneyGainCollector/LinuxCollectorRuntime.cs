@@ -36,25 +36,24 @@ namespace HoneyGainCollector
         /// <summary>
         /// Initialises a new instance of the <see cref="LinuxCollectorRuntime"/> class.
         /// </summary>
-        /// <param name="baseDirectory">The directory that holds the images, the logs, and the settings.</param>
+        /// <param name="baseDirectory">The directory that holds the application and settings.</param>
         /// <param name="settings">The effective settings.</param>
-        public LinuxCollectorRuntime(string baseDirectory, CollectorSettings settings)
+        /// <param name="loggerSettings">The logger configuration loaded from appsettings.json.</param>
+        public LinuxCollectorRuntime(string baseDirectory, CollectorSettings settings, NuciLoggerSettings loggerSettings)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(loggerSettings);
 
             this.settings = settings;
-            paths = new CollectorPaths(baseDirectory);
+            paths = new CollectorPaths(baseDirectory, settings.StorageDirectory);
             platform = RuntimePlatform.FromArchitecture(HostArchitecture.GetName());
 
-            NuciLoggerSettings loggerSettings = new()
-            {
-                IsFileOutputEnabled = true,
-                IsWriteFailureTolerated = true,
-                LogFilePath = Path.Combine(paths.LogsDirectory, "collector.log"),
-                MaximumRetainedLogFiles = 7,
-                MinimumLevel = LogLevel.Info
-            };
+            loggerSettings.IsFileOutputEnabled = true;
+            loggerSettings.IsWriteFailureTolerated = true;
+            loggerSettings.LogFilePath = Path.Combine(paths.LogsDirectory, "collector.log");
+            loggerSettings.MaximumRetainedLogFiles = 7;
+            loggerSettings.MinimumLevel = LogLevel.Info;
 
             NuciLogger logger = new(loggerSettings);
             logger.SetSourceContext<LinuxCollectorRuntime>();

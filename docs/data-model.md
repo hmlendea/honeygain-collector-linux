@@ -2,7 +2,7 @@
 
 ## Settings
 
-`CollectorSettings` separates the persisted configuration from the runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads.
+`CollectorSettings` separates the bound configuration from the runtime account credentials. `Program` binds the `collectorSettings` section of `appsettings.json` to it, and the runtime-only `emailAddress` and `password` values are excluded from serialisation.
 
 ## Image state
 

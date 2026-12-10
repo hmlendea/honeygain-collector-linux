@@ -19,6 +19,11 @@ namespace HoneyGainCollector.Core.Configuration
         private const string DefaultTag = "latest";
 
         /// <summary>
+        /// Gets the name of the configuration section that holds the collector settings.
+        /// </summary>
+        public static string SectionName => "collectorSettings";
+
+        /// <summary>
         /// Gets or sets the host of the Docker registry.
         /// </summary>
         public string RegistryHost { get; set; } = DefaultRegistryHost;
@@ -84,6 +89,12 @@ namespace HoneyGainCollector.Core.Configuration
         /// Gets or sets the interval between retries after a failed run, in minutes.
         /// </summary>
         public int RetryIntervalMinutes { get; set; } = DefaultRetryIntervalMinutes;
+
+        /// <summary>
+        /// Gets or sets the directory that holds the downloaded images and the log files. An empty
+        /// value stores them in the directory that contains the executable.
+        /// </summary>
+        public string StorageDirectory { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets a value indicating whether the credentials required for a run are present.

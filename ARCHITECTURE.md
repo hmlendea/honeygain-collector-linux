@@ -25,7 +25,7 @@ This document describes the current architecture of HoneyGain Collector Linux, a
 - [Design Constraints](#design-constraints)
 - [Extension Points](#extension-points)
   - [Runtime Executor](#runtime-executor)
-  - [Settings Store](#settings-store)
+  - [Configuration Provider](#configuration-provider)
 - [Source Map](#source-map)
 - [Related Documentation](#related-documentation)
 
@@ -35,7 +35,7 @@ HoneyGain Collector Linux runs the official HoneyGain program on a Linux host wi
 
 ## 🌐 System Context
 
-The collector is one process on the host. It exchanges data with the Docker registry and the gatherers orchestrator over HTTPS, it starts the extracted program as a child process, and it reads its configuration from a JSON file beside its executable. The image publisher is upstream of the registry and controls the image contents.
+The collector is one process on the host. It exchanges data with the Docker registry and the gatherers orchestrator over HTTPS, it starts the extracted program as a child process, and it binds its configuration from `appsettings.json` beside its executable. The image publisher is upstream of the registry and controls the image contents.
 
 ```mermaid
 graph LR
@@ -44,7 +44,7 @@ graph LR
     Collector -->|device account assignment| Orchestrator[Gatherers orchestrator]
     Collector -->|starts with account arguments| Program[Extracted honeygain program]
     Program -->|account traffic| HoneyGain[HoneyGain service]
-    Collector -->|writes| Settings[(collector-settings.json)]
+    Collector -->|reads| Settings[(appsettings.json)]
     Collector -->|appends| Log[(logs/collector.log)]
     Collector -->|extracts| Images[(images runtime roots)]
     Publisher[Image publisher] -->|publishes| Registry
@@ -114,7 +114,7 @@ flowchart TD
 ```
 
 The principal runtime sequence is:
-1. `Program.Main` loads `collector-settings.json` beside the executable and refuses to start when the device name, the orchestrator URL, or the orchestrator API key is absent.
+1. `Program.Main` binds `appsettings.json` beside the executable and refuses to start when the device name, the orchestrator URL, or the orchestrator API key is absent.
 2. `LinuxCollectorRuntime` composes the core services, resolves the host architecture, and enters `BackgroundCollector.RunContinuouslyAsync`.
 3. Each iteration requests the account from the orchestrator, resolves the latest digest, extracts it when it is new, starts it, waits for exit, and then waits for the configured retry interval before the next iteration.
 
@@ -133,7 +133,7 @@ The principal runtime sequence is:
 | `CollectorLog` | Appends the activity log to a bounded file | File system | Created per run |
 | `SystemProcessLauncher` | Starts a child process with redirected output | `System.Diagnostics.Process` | Foreground |
 | `HostArchitecture` | Maps the process architecture to a registry architecture | `RuntimeInformation` | Static |
-| `Program` | Loads settings, handles cancellation, and maps exit codes | `JsonSettingsStore`, `LinuxCollectorRuntime` | Entry point |
+| `Program` | Loads settings, handles cancellation, and maps exit codes | `IConfiguration`, `LinuxCollectorRuntime` | Entry point |
 
 ## 💾 Data Architecture
 
@@ -145,7 +145,7 @@ flowchart LR
     Digest -->|names| Directory[images/linux-ARCH-DIGEST]
     Registry -->|layers| Extract[ImageExtractor]
     Extract -->|files| Root[images DIGEST rootfs]
-    Settings[collector-settings.json] -->|arguments| Launch[RuntimePlanBuilder]
+    Settings[appsettings.json] -->|arguments| Launch[RuntimePlanBuilder]
     Root --> Launch
     Launch -->|child process| Program[Extracted program]
     Program -->|output| Log[logs/collector.log]
@@ -154,7 +154,7 @@ flowchart LR
 
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
-| `CollectorSettings` | `JsonSettingsStore` | A camelCase JSON file beside the executable | Written atomically through a temporary file; read on every run |
+| `CollectorSettings` | `Program` | The `collectorSettings` section of `appsettings.json` beside the executable | Bound at start-up; the operator owns the file |
 | Extracted image | `HoneyGainCollector.Core/Storage` | Decompressed file tree under `images/linux-ARCH-DIGEST/rootfs` | Created once per digest and reused while the digest is unchanged |
 | Current image pointer | `ImageCollector` | A text file that holds the active image directory | Overwritten after each successful start |
 | Activity log | `CollectorLog` | An append-only `logs/collector.log`, rotated by NuciLog | Appended per line; a failed append is ignored |
@@ -166,7 +166,7 @@ flowchart LR
 | Docker Registry HTTP API v2 | Outbound | HTTPS: token request, manifest request with the tag and platform accept headers, blob stream per digest | `RegistryClient` | A non-success status raises an exception, which the run reports and the background loop retries |
 | Gatherers orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IAccountSource`, implemented by `OrchestratorClient` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
 | Extracted program | Outbound | A child process started with quoted account arguments and the documented environment variables | `NativeRuntimeExecutor` | A start-up failure is logged and retried after the interval |
-| Settings file | Bidirectional | A camelCase JSON document | `ISettingsStore` | A malformed file is ignored and the defaults apply |
+| Settings file | Inbound | A camelCase JSON document inside `appsettings.json` | `IConfiguration` | A missing or malformed file prevents start-up |
 | Activity log | Outbound | Line-oriented text | `ICollectorLog` | Write failures are ignored so that logging never interrupts a run |
 | Image extraction | Inbound | A layer stream plus its declared size | `IImageExtractor` | A bound violation aborts the extraction and leaves the previous image intact |
 | Name-server discovery | Inbound | `INameServerSource`: the address of every accessible resolver | `INameServerSource` | When no resolver is found, public resolvers are recorded |
@@ -191,10 +191,11 @@ The collector emits one signal: the activity log. `CollectorLog` appends each li
 
 | Configuration Area | Source | Responsibility | Supersede or Secret Policy |
 |--------------------|--------|----------------|---------------------------|
-| Account assignment | `collector-settings.json` | The device name, the orchestrator URL, and the orchestrator API key that determine the assigned account | Entered by the operator; the API key is never logged |
-| Registry endpoints | `collector-settings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
-| Scheduling | `collector-settings.json` | The retry interval | Entered by the operator |
-| Extraction bounds | `collector-settings.json` | The largest extracted size and the largest entry count | Defaults are compiled in |
+| Account assignment | `appsettings.json` | The device name, the orchestrator URL, and the orchestrator API key that determine the assigned account | Entered by the operator; the API key is never logged |
+| Registry endpoints | `appsettings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
+| Scheduling | `appsettings.json` | The retry interval | Entered by the operator |
+| Storage location | `appsettings.json` | The directory that holds the images and the logs | Empty stores them beside the executable |
+| Extraction bounds | `appsettings.json` | The largest extracted size and the largest entry count | Defaults are compiled in |
 
 ### Concurrency and Resource Use
 
@@ -244,7 +245,7 @@ The collector ships as a self-contained directory that the operator installs, an
 
 | Contract | Owner | Invariant | Verification | Change Policy |
 |----------|-------|-----------|--------------|---------------|
-| `collector-settings.json` shape | `JsonSettingsStore` | camelCase keys, with device name, orchestrator URL, orchestrator API key, retry interval, and the registry keys | Round-trip and partial-file unit tests | A rename requires a migration, because the persisted file is user data |
+| `appsettings.json` shape | `Program` | camelCase keys, with device name, orchestrator URL, orchestrator API key, retry interval, storage directory, and the registry keys | Binding and shipped-configuration tests | A rename requires a migration, because the shipped file is user data |
 | Container invocation | `RuntimePlanBuilder` | The account arguments match the published image, namely `tou-accept`, e-mail, password, and device | Unit tests that assert the exact argument order | A change follows a change in the published image |
 | Platform digest directory name | `CollectorPaths` | `linux-architecture-digest` | Unit tests | A change invalidates the stored images, which are then re-downloaded |
 | Supported architectures | `RuntimePlatform` and `HostArchitecture` | `arm`, `arm64`, and `amd64` mappings | Unit tests and the release runtime identifiers | A change must follow the image and the release helper |
@@ -276,11 +277,11 @@ dotnet test HoneyGainCollector.slnx -c Release
 
 A new executor must keep the launch plan contract: it receives a `RuntimeLaunchPlan` and returns an `IRuntimeExecution` that reports the output and the exit code.
 
-### Settings Store
+### Configuration Provider
 
-1. Implement `ISettingsStore` for a different persistence medium.
-2. Supply it from the composition root.
-3. Preserve the `collector-settings.json` contract when the medium is still a file.
+1. Add provider configuration to the `ConfigurationBuilder` in `Program.Main`.
+2. Keep the `collectorSettings` section contract stable, because the operator owns the file.
+3. Add or update the shipped `appsettings.json` so that every recognised key is documented.
 
 ## 🗺️ Source Map
 

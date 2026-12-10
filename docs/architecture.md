@@ -4,7 +4,7 @@ This document complements the root [architecture document](../ARCHITECTURE.md) w
 
 ## Boundary
 
-`HoneyGainCollector.Core` depends on the base class library and declares interfaces for settings, registry access, extraction, process launching, runtime execution, and logging. `HoneyGainCollector` supplies the Linux implementations and composes the graph in `HoneyGainCollector.LinuxCollectorRuntime`.
+`HoneyGainCollector.Core` depends on the base class library and declares interfaces for registry access, extraction, process launching, runtime execution, and logging. `HoneyGainCollector` supplies the Linux implementations, binds the configuration, and composes the graph in `HoneyGainCollector.LinuxCollectorRuntime`.
 
 ```text
 Program and LinuxCollectorRuntime
@@ -31,4 +31,4 @@ BackgroundCollector -> ImageCollector -> RegistryClient
 
 ## Extension points
 
-Implement `ISettingsStore`, `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`, or `INameServerSource` at a composition boundary. Preserve the contracts in [invariants](./invariants.md) and add unit or integration coverage before changing the host.
+Implement `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`, or `INameServerSource` at a composition boundary. Preserve the contracts in [invariants](./invariants.md) and add unit or integration coverage before changing the host.

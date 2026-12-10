@@ -33,7 +33,7 @@ The application sends data only to the services that its configuration names: th
 
 ### Data Provided to the Application
 
-- The device name, the orchestrator URL, and the orchestrator API key, which the operator writes into `collector-settings.json` beside the executable.
+- The device name, the orchestrator URL, and the orchestrator API key, which the operator writes into `appsettings.json` beside the executable.
 - The retry interval and the registry overrides, which tune the behaviour of the collector.
 
 ### Data Generated or Collected by the Application
@@ -58,7 +58,7 @@ The application processes the data described above for these verified functions:
 
 ## 🗄️ Storage, Retention, and Deletion
 
-The operator writes `collector-settings.json` beside the executable, and it holds the orchestrator API key and the device name. The downloaded images and their extracted files are stored under `images/linux-<architecture>-<digest>/rootfs` beside the executable, and the activity log is stored in `logs/collector.log`. The collector replaces a superseded image version when a new digest is extracted. These files persist until the operator changes or removes them, and the operator controls deletion because the files reside in the directory that the operator chose.
+The operator writes `appsettings.json` beside the executable, and it holds the orchestrator API key and the device name. The downloaded images and their extracted files are stored under `images/linux-<architecture>-<digest>/rootfs`, and the activity log is stored in `logs/collector.log`. Both reside below the configured `storageDirectory` when it is set, and beside the executable otherwise. The collector replaces a superseded image version when a new digest is extracted. These files persist until the operator changes or removes them, and the operator controls deletion because the files reside in the directory that the operator chose.
 
 ## 🔗 External Processing and Integrations
 
@@ -66,14 +66,14 @@ The application has built-in transfers to the services below. It has no other ex
 
 | Service or integration | Purpose | Data involved | Configuration or documentation |
 |-----------------------|---------|---------------|--------------------------------|
-| Docker registry (`registry-1.docker.io`, `auth.docker.io`) | Resolving and downloading the image | The public address of the host, as for any download | Configured in `collector-settings.json` |
-| HoneyGain gatherers orchestrator | Assigning account credentials to the device | The device name and the orchestrator API key | Configured in `collector-settings.json` |
+| Docker registry (`registry-1.docker.io`, `auth.docker.io`) | Resolving and downloading the image | The public address of the host, as for any download | Configured in `appsettings.json` |
+| HoneyGain gatherers orchestrator | Assigning account credentials to the device | The device name and the orchestrator API key | Configured in `appsettings.json` |
 | HoneyGain, through the extracted program | Operating the HoneyGain account | The account credentials that the orchestrator assigned, and the traffic that the program produces | Configured by the operator |
 
 ## ⚙️ User Controls and Requests
 
 The following documented controls or request procedures are available:
-- Change or remove the stored configuration — edit or delete `collector-settings.json`
+- Change or remove the stored configuration — edit or delete `appsettings.json`
 - Remove the downloaded images and the activity log — delete the `images/` and `logs/` directories beside the executable
 - Prevent network transfers — stop the collector process and remove the configured orchestrator and registry endpoints
 
@@ -83,7 +83,7 @@ The operator chooses the host on which the collector runs, so the operator contr
 
 ## 🛡️ Data Protection and Security
 
-The orchestrator API key is stored in `collector-settings.json`, which the operator must protect with appropriate file permissions. The account credentials are passed to the extracted program as process arguments and environment variables, and they are never written to the activity log. The operator is responsible for updating the host, for restricting access to the deployment directory, for protecting the service account, and for removing the stored files before decommissioning the host. No absolute security is promised.
+The orchestrator API key is stored in `appsettings.json`, which the operator must protect with appropriate file permissions. The account credentials are passed to the extracted program as process arguments and environment variables, and they are never written to the activity log. The operator is responsible for updating the host, for restricting access to the deployment directory, for protecting the service account, and for removing the stored files before decommissioning the host. No absolute security is promised.
 
 The original maintainers are not responsible for changes, modifications, or privacy issues introduced by downstream forks.
 

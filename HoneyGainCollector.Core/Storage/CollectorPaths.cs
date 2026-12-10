@@ -35,12 +35,18 @@ namespace HoneyGainCollector.Core.Storage
         /// <summary>
         /// Initialises a new instance of the <see cref="CollectorPaths"/> class.
         /// </summary>
-        /// <param name="baseDirectory">The private application directory.</param>
-        public CollectorPaths(string baseDirectory)
+        /// <param name="baseDirectory">The directory that holds the application.</param>
+        /// <param name="storageDirectory">The directory that holds downloaded images and logs.</param>
+        public CollectorPaths(string baseDirectory, string? storageDirectory = null)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
 
             this.baseDirectory = baseDirectory;
+
+            if (!string.IsNullOrWhiteSpace(storageDirectory))
+            {
+                this.baseDirectory = Path.GetFullPath(storageDirectory, baseDirectory);
+            }
         }
 
         /// <summary>
