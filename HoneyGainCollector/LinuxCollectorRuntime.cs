@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
@@ -24,7 +23,7 @@ namespace HoneyGainCollector
     /// </summary>
     internal sealed class LinuxCollectorRuntime : IDisposable
     {
-        private const string DefaultLogFileName = "collector.log";
+        private const string DefaultLogFileName = "honeygain-collector-linux.log";
         private const int StartupWindowSeconds = 20;
 
         private readonly CollectorSettings settings;

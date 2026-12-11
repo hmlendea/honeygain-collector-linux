@@ -45,7 +45,7 @@ graph LR
     Collector -->|starts with account arguments| Program[Extracted honeygain program]
     Program -->|account traffic| HoneyGain[HoneyGain service]
     Collector -->|reads| Settings[(appsettings.json)]
-    Collector -->|appends| Log[(logs/collector.log)]
+    Collector -->|appends| Log[(logs/honeygain-collector-linux.log)]
     Collector -->|extracts| Images[(images runtime roots)]
     Publisher[Image publisher] -->|publishes| Registry
 ```
@@ -148,7 +148,7 @@ flowchart LR
     Settings[appsettings.json] -->|arguments| Launch[RuntimePlanBuilder]
     Root --> Launch
     Launch -->|child process| Program[Extracted program]
-    Program -->|output| Log[logs/collector.log]
+    Program -->|output| Log[logs/honeygain-collector-linux.log]
     Digest -->|recorded in| Pointer[images/current-image]
 ```
 
@@ -157,7 +157,7 @@ flowchart LR
 | `CollectorSettings` | `Program` | The `collectorSettings` section of `appsettings.json` beside the executable | Bound at start-up; the operator owns the file |
 | Extracted image | `HoneyGainCollector.Core/Storage` | Decompressed file tree under `images/linux-ARCH-DIGEST/rootfs` | Created once per digest and reused while the digest is unchanged |
 | Current image pointer | `ImageCollector` | A text file that holds the active image directory | Overwritten after each successful start |
-| Activity log | `CollectorLog` | An append-only `logs/collector.log`, rotated by NuciLog | Appended per line; a failed append is ignored |
+| Activity log | `CollectorLog` | An append-only `logs/honeygain-collector-linux.log`, rotated by NuciLog | Appended per line; a failed append is ignored |
 
 ## 🔌 Interfaces and Integrations
 

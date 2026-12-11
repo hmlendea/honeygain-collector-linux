@@ -58,7 +58,7 @@ The application processes the data described above for these verified functions:
 
 ## 🗄️ Storage, Retention, and Deletion
 
-The operator writes `appsettings.json` beside the executable, and it holds the orchestrator API key and the device name. The downloaded images and their extracted files are stored under `images/linux-<architecture>-<digest>/rootfs`, and the activity log is stored in `logs/collector.log`. Both reside below the configured `storageDirectory` when it is set, and beside the executable otherwise. The collector replaces a superseded image version when a new digest is extracted. These files persist until the operator changes or removes them, and the operator controls deletion because the files reside in the directory that the operator chose.
+The operator writes `appsettings.json` beside the executable, and it holds the orchestrator API key and the device name. The downloaded images and their extracted files are stored under `images/linux-<architecture>-<digest>/rootfs`, and the activity log is stored in `logs/honeygain-collector-linux.log`. Both reside below the configured `storageDirectory` when it is set, and beside the executable otherwise. The collector replaces a superseded image version when a new digest is extracted. These files persist until the operator changes or removes them, and the operator controls deletion because the files reside in the directory that the operator chose.
 
 ## 🔗 External Processing and Integrations
 

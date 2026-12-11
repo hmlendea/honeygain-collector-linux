@@ -126,7 +126,7 @@ The subsequent settings are recognised:
 |-------------------|----------|----------|
 | Collector directory | `appsettings.json` | Account assignment and configuration. |
 | `storageDirectory`, or the collector directory | `images/linux-<architecture>-<digest>/rootfs` | Extracted image versions. |
-| `storageDirectory`, or the collector directory | `logs/collector.log` | Activity log and forwarded program output. |
+| `storageDirectory`, or the collector directory | `logs/honeygain-collector-linux.log` | Activity log and forwarded program output. |
 
 ## 🛡️ Privacy and Data
 
@@ -138,7 +138,7 @@ For the detailed description of how the application handles privacy and personal
 |------|---------|---------|-----------|----------|
 | Device name, orchestrator URL, and API key | Account assignment | `appsettings.json` | Until the operator changes the file | No |
 | Image digest and extracted files | Running the program | `images/` | Until a newer digest replaces the previous image | No |
-| Activity log | Diagnostics | `logs/collector.log` | Rotated by the configured retention | No |
+| Activity log | Diagnostics | `logs/honeygain-collector-linux.log` | Rotated by the configured retention | No |
 
 ## 🛠️ Development
 
