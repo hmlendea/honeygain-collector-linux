@@ -75,6 +75,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.ReportProgress(
                 CollectorOperation.ImageResolution,
+                OperationStatus.InProgress,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Resolving {settings.ImageRepository}:{settings.ImageTag} for {platform.CreateLabel()}."),
@@ -92,6 +93,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.ReportProgress(
                 CollectorOperation.ImageResolution,
+                OperationStatus.InProgress,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"The latest image digest is {manifest.Digest}."),
@@ -119,6 +121,7 @@ namespace HoneyGainCollector.Core.Service
             {
                 log.ReportProgress(
                     CollectorOperation.ImageDownload,
+                    OperationStatus.Success,
                     "The image of the latest digest is already extracted, so the download was skipped.",
                     1);
             }
@@ -148,6 +151,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.ReportProgress(
                 CollectorOperation.ImageDownload,
+                OperationStatus.InProgress,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Extracting {layers.Count} layers into the new image directory."),
@@ -182,6 +186,7 @@ namespace HoneyGainCollector.Core.Service
 
                 log.ReportProgress(
                     CollectorOperation.ImageDownload,
+                    OperationStatus.InProgress,
                     string.Create(
                         CultureInfo.InvariantCulture,
                         $"Downloading layer {index + 1} of {layers.Count} ({layer.Digest})."),
@@ -206,6 +211,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.ReportProgress(
                 CollectorOperation.ImageDownload,
+                OperationStatus.Success,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"The image extracted to {extractedBytes} bytes."),
@@ -239,6 +245,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.ReportProgress(
                 CollectorOperation.ImageExecution,
+                OperationStatus.Started,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Running the image through {runtimeExecutor.Description}."));
@@ -251,7 +258,7 @@ namespace HoneyGainCollector.Core.Service
                     CultureInfo.InvariantCulture,
                     $"The image exited during start-up with code {execution.ExitCode}.");
 
-                log.WriteWarning(CollectorOperation.ImageExecution, failure);
+                log.WriteWarning(CollectorOperation.ImageExecution, OperationStatus.Failure, failure);
                 execution.Dispose();
 
                 return new ImageStartResult(failure, null);
@@ -270,7 +277,10 @@ namespace HoneyGainCollector.Core.Service
                 exception is IOException ||
                 exception is UnauthorizedAccessException)
             {
-                log.WriteWarning(CollectorOperation.ImageRetention, "The active image directory could not be recorded.");
+                log.WriteWarning(
+                    CollectorOperation.ImageRetention,
+                    OperationStatus.Failure,
+                    "The active image directory could not be recorded.");
             }
         }
 
@@ -287,6 +297,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.WriteInfo(
                 CollectorOperation.ImageRetention,
+                OperationStatus.Success,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Removed {removed} superseded image version(s), so only the latest one is kept."),

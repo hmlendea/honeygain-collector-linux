@@ -7,8 +7,12 @@ using NuciLog.Core;
 namespace HoneyGainCollector
 {
     /// <summary>
-    /// Forwards every record to the file log and echoes it to the standard streams.
+    /// Forwards every record to the file log and echoes runtime output to the standard streams.
     /// </summary>
+    /// <remarks>
+    /// NuciLog already writes every record to the standard output, so this decorator echoes only the
+    /// runtime output that NuciLog cannot classify and never duplicates a collector record.
+    /// </remarks>
     internal sealed class ConsoleCollectorLog : ICollectorLog
     {
         private readonly ICollectorLog log;
@@ -32,48 +36,34 @@ namespace HoneyGainCollector
         }
 
         /// <inheritdoc/>
-        public void WriteInfo(CollectorOperation operation, string message, params LogInfo[] details)
-        {
-            log.WriteInfo(operation, message, details);
-            Console.WriteLine(message);
-        }
+        public void WriteInfo(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => log.WriteInfo(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteWarning(CollectorOperation operation, string message, params LogInfo[] details)
-        {
-            log.WriteWarning(operation, message, details);
-            Console.WriteLine(message);
-        }
+        public void WriteWarning(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => log.WriteWarning(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, params LogInfo[] details)
-        {
-            log.WriteError(operation, message, details);
-            Console.Error.WriteLine(message);
-        }
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => log.WriteError(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, Exception exception)
-        {
-            log.WriteError(operation, message, exception);
-            Console.Error.WriteLine(message);
-        }
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, Exception exception)
+            => log.WriteError(operation, status, message, exception);
 
         /// <inheritdoc/>
         public void WriteError(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             Exception exception,
             params LogInfo[] details)
-        {
-            log.WriteError(operation, message, exception, details);
-            Console.Error.WriteLine(message);
-        }
+            => log.WriteError(operation, status, message, exception, details);
 
         /// <inheritdoc/>
-        public void WriteRuntimeOutput(CollectorOperation operation, string message)
+        public void WriteRuntimeOutput(CollectorOperation operation, OperationStatus status, string message)
         {
-            log.WriteRuntimeOutput(operation, message);
+            log.WriteRuntimeOutput(operation, status, message);
 
             if (!string.IsNullOrWhiteSpace(message))
             {
@@ -82,19 +72,20 @@ namespace HoneyGainCollector
         }
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message)
-            => log.ReportProgress(operation, message);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message)
+            => log.ReportProgress(operation, status, message);
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details)
-            => log.ReportProgress(operation, message, details);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => log.ReportProgress(operation, status, message, details);
 
         /// <inheritdoc/>
         public void ReportProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             double fraction,
             params LogInfo[] details)
-            => log.ReportProgress(operation, message, fraction, details);
+            => log.ReportProgress(operation, status, message, fraction, details);
     }
 }

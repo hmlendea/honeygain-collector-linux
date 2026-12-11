@@ -126,7 +126,7 @@ The subsequent settings are recognised:
 |-------------------|----------|----------|
 | Collector directory | `appsettings.json` | Account assignment and configuration. |
 | `storageDirectory`, or the collector directory | `images/linux-<architecture>-<digest>/rootfs` | Extracted image versions. |
-| `storageDirectory`, or the collector directory | `logs/collector.log` | Activity log and forwarded program output. |
+| `storageDirectory`, or the collector directory | `logs/honeygain-collector-linux.log` | Activity log and forwarded program output. |
 
 ## 🛡️ Privacy and Data
 
@@ -138,7 +138,7 @@ For the detailed description of how the application handles privacy and personal
 |------|---------|---------|-----------|----------|
 | Device name, orchestrator URL, and API key | Account assignment | `appsettings.json` | Until the operator changes the file | No |
 | Image digest and extracted files | Running the program | `images/` | Until a newer digest replaces the previous image | No |
-| Activity log | Diagnostics | `logs/collector.log` | Rotated by the configured retention | No |
+| Activity log | Diagnostics | `logs/honeygain-collector-linux.log` | Rotated by the configured retention | No |
 
 ## 🛠️ Development
 
@@ -243,7 +243,7 @@ WantedBy=multi-user.target
 
 ### Observability
 
-The collector writes progress, registry activity, extraction status, program output, exit codes, and retries to `logs/collector.log`, and it forwards the same records to the standard error stream through `NuciLog`. Credentials and keys are never written.
+The collector writes progress, registry activity, extraction status, program output, exit codes, and retries to the configured log file. Every record includes its operation and operation status. NuciLog also writes formatted records to standard output, while raw program output is forwarded separately. Credentials and keys are never written.
 
 ## 📚 Documentation
 

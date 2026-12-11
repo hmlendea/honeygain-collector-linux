@@ -46,6 +46,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.WriteInfo(
                 CollectorOperation.AccountRetrieval,
+                OperationStatus.Started,
                 "Requesting a HoneyGain account from the orchestrator.",
                 new LogInfo(CollectorLogInfoKey.DeviceName, settings.DeviceName));
 
@@ -90,6 +91,7 @@ namespace HoneyGainCollector.Core.Service
 
             log.WriteInfo(
                 CollectorOperation.AccountRetrieval,
+                OperationStatus.Success,
                 "Retrieved a HoneyGain account from the orchestrator.",
                 new LogInfo(CollectorLogInfoKey.DeviceName, settings.DeviceName),
                 new LogInfo(CollectorLogInfoKey.EmailAddress, account.Email));

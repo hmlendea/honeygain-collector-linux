@@ -3,27 +3,21 @@ namespace HoneyGainCollector.Core.Service
     /// <summary>
     /// Contains the HoneyGain account credentials returned for a collector.
     /// </summary>
-    public sealed class AccountCredentials
+    /// <remarks>
+    /// Initialises a new instance of the <see cref="AccountCredentials"/> class.
+    /// </remarks>
+    /// <param name="emailAddress">The account e-mail address.</param>
+    /// <param name="password">The account password.</param>
+    public sealed class AccountCredentials(string emailAddress, string password)
     {
         /// <summary>
         /// Gets the account e-mail address.
         /// </summary>
-        public string EmailAddress { get; }
+        public string EmailAddress { get; } = emailAddress;
 
         /// <summary>
         /// Gets the account password.
         /// </summary>
-        public string Password { get; }
-
-        /// <summary>
-        /// Initialises a new instance of the <see cref="AccountCredentials"/> class.
-        /// </summary>
-        /// <param name="emailAddress">The account e-mail address.</param>
-        /// <param name="password">The account password.</param>
-        public AccountCredentials(string emailAddress, string password)
-        {
-            EmailAddress = emailAddress;
-            Password = password;
-        }
+        public string Password { get; } = password;
     }
 }

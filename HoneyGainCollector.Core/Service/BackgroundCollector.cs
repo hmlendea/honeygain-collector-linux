@@ -75,11 +75,13 @@ namespace HoneyGainCollector.Core.Service
                 {
                     log.ReportProgress(
                         CollectorOperation.Collector,
+                        OperationStatus.Failure,
                         report.Message,
                         new LogInfo(CollectorLogInfoKey.Digest, report.ImageDigest));
 
                     log.ReportProgress(
                         CollectorOperation.Collector,
+                        OperationStatus.Failure,
                         string.Create(
                             CultureInfo.InvariantCulture,
                             $"{report.Message} Retrying in {retryInterval.TotalMinutes} minutes."),
@@ -92,6 +94,7 @@ namespace HoneyGainCollector.Core.Service
 
                 log.ReportProgress(
                     CollectorOperation.Collector,
+                    OperationStatus.Success,
                     report.Message,
                     1d,
                     new LogInfo(CollectorLogInfoKey.Digest, report.ImageDigest));
@@ -112,6 +115,7 @@ namespace HoneyGainCollector.Core.Service
 
                 log.ReportProgress(
                     CollectorOperation.Collector,
+                    OperationStatus.Success,
                     string.Create(
                         CultureInfo.InvariantCulture,
                         $"The image exited with code {execution.ExitCode}. Restarting in {retryInterval.TotalMinutes} minutes."),
@@ -147,9 +151,10 @@ namespace HoneyGainCollector.Core.Service
                     CultureInfo.InvariantCulture,
                     $"The account could not be retrieved. Retrying in {retryInterval.TotalMinutes} minutes.");
 
-                log.WriteError(CollectorOperation.AccountRetrieval, failure, exception);
+                log.WriteError(CollectorOperation.AccountRetrieval, OperationStatus.Failure, failure, exception);
                 log.ReportProgress(
                     CollectorOperation.Collector,
+                    OperationStatus.Failure,
                     failure,
                     new LogInfo(CollectorLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
 

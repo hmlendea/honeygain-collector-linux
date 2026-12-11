@@ -12,7 +12,7 @@ The effective image selection prefers the pointer target, then the newest comple
 
 ## Logs
 
-`NuciLog` writes line-oriented records to `logs/collector.log` and retains rotated files. `CollectorLog` forwards the same records to the standard output and standard error streams.
+`NuciLog` writes line-oriented records to the configured log path, creates its parent directory, and retains rotated files. Every record contains an operation and operation status. `NuciLog` writes the formatted record to standard output; `ConsoleCollectorLog` forwards only raw runtime output.
 
 ## Runtime contract
 
