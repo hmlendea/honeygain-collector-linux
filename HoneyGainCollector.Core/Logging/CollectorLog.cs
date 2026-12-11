@@ -26,58 +26,61 @@ namespace HoneyGainCollector.Core.Logging
         }
 
         /// <inheritdoc/>
-        public void WriteInfo(CollectorOperation operation, string message, params LogInfo[] details)
-            => logger.Info(operation, message, details);
+        public void WriteInfo(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => logger.Info(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteWarning(CollectorOperation operation, string message, params LogInfo[] details)
-            => logger.Warn(operation, message, details);
+        public void WriteWarning(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => logger.Warn(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, params LogInfo[] details)
-            => logger.Error(operation, message, details);
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => logger.Error(operation, status, message, details);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, Exception exception)
-            => logger.Error(operation, message, exception);
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, Exception exception)
+            => logger.Error(operation, status, message, exception);
 
         /// <inheritdoc/>
         public void WriteError(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             Exception exception,
             params LogInfo[] details)
-            => logger.Error(operation, message, exception, details);
+            => logger.Error(operation, status, message, exception, details);
 
         /// <inheritdoc/>
-        public void WriteRuntimeOutput(CollectorOperation operation, string message)
+        public void WriteRuntimeOutput(CollectorOperation operation, OperationStatus status, string message)
         {
             if (string.IsNullOrWhiteSpace(message))
             {
                 return;
             }
 
-            logger.Info(operation, message);
+            logger.Info(operation, status, message);
         }
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message)
-            => PublishProgress(operation, message, null, []);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message)
+            => PublishProgress(operation, status, message, null, []);
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details)
-            => PublishProgress(operation, message, null, details);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => PublishProgress(operation, status, message, null, details);
 
         /// <inheritdoc/>
         public void ReportProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             double fraction,
             params LogInfo[] details)
-            => PublishProgress(operation, message, fraction, details);
+            => PublishProgress(operation, status, message, fraction, details);
 
         private void PublishProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             double? fraction,
             LogInfo[] details)
@@ -91,7 +94,7 @@ namespace HoneyGainCollector.Core.Logging
 
             CollectorProgress progress = new(message, resolvedFraction);
 
-            WriteInfo(operation, message, details);
+            WriteInfo(operation, status, message, details);
 
             ProgressChanged?.Invoke(this, progress);
         }

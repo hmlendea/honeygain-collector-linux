@@ -46,15 +46,29 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         [Test]
         public void GivenAnInfoLine_WhenWritten_ThenTheFileReceivesIt()
         {
-            log.WriteInfo(CollectorOperation.Collector, "Hello world");
+            log.WriteInfo(CollectorOperation.Collector, OperationStatus.Success, "Hello world");
 
             Assert.That(File.ReadAllText(logPath), Does.Contain("Hello world"));
         }
 
         [Test]
+        public void GivenALine_WhenWritten_ThenTheFileRecordsTheOperationStatus()
+        {
+            log.WriteInfo(CollectorOperation.Collector, OperationStatus.Success, "Hello world");
+
+            string content = File.ReadAllText(logPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content, Does.Contain("OperationStatus"));
+                Assert.That(content, Does.Contain("SUCCESS"));
+            });
+        }
+
+        [Test]
         public void GivenAWarningLine_WhenWritten_ThenTheFileReceivesIt()
         {
-            log.WriteWarning(CollectorOperation.ImageExecution, "Watch out");
+            log.WriteWarning(CollectorOperation.ImageExecution, OperationStatus.Failure, "Watch out");
 
             string content = File.ReadAllText(logPath);
 
@@ -62,13 +76,14 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             {
                 Assert.That(content, Does.Contain("Watch out"));
                 Assert.That(content, Does.Contain("ImageExecution"));
+                Assert.That(content, Does.Contain("FAILURE"));
             });
         }
 
         [Test]
         public void GivenAnErrorLine_WhenWritten_ThenTheFileReceivesIt()
         {
-            log.WriteError(CollectorOperation.Collector, "Failed");
+            log.WriteError(CollectorOperation.Collector, OperationStatus.Failure, "Failed");
 
             string content = File.ReadAllText(logPath);
 
@@ -82,7 +97,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         [Test]
         public void GivenAnErrorWithAnException_WhenWritten_ThenTheExceptionMessageIsRecorded()
         {
-            log.WriteError(CollectorOperation.Collector, "Failed", new InvalidOperationException("boom"));
+            log.WriteError(CollectorOperation.Collector, OperationStatus.Failure, "Failed", new InvalidOperationException("boom"));
 
             string content = File.ReadAllText(logPath);
 
@@ -98,6 +113,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         {
             log.WriteError(
                 CollectorOperation.ImageDownload,
+                OperationStatus.Failure,
                 "Failed",
                 new InvalidOperationException("boom"),
                 new LogInfo(CollectorLogInfoKey.Digest, "sha256:abc"));
@@ -116,6 +132,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         {
             log.WriteError(
                 CollectorOperation.Collector,
+                OperationStatus.Failure,
                 "Failed",
                 new LogInfo(CollectorLogInfoKey.ExitCode, 613));
 
@@ -126,7 +143,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         [TestCase("   ")]
         public void GivenBlankRuntimeOutput_WhenWritten_ThenNothingIsRecorded(string output)
         {
-            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, output);
+            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, OperationStatus.InProgress, output);
 
             Assert.That(File.Exists(logPath), Is.False);
         }
@@ -134,7 +151,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
         [Test]
         public void GivenRuntimeOutput_WhenWritten_ThenItIsRecordedAsInformation()
         {
-            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, "image output");
+            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, OperationStatus.InProgress, "image output");
 
             Assert.That(File.ReadAllText(logPath), Does.Contain("image output"));
         }
@@ -145,13 +162,14 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             CollectorProgress? received = null;
             log.ProgressChanged += (sender, progress) => received = progress;
 
-            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading");
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "Downloading");
 
             Assert.Multiple(() =>
             {
                 Assert.That(received, Is.Not.Null);
                 Assert.That(received!.Message, Is.EqualTo("Downloading"));
                 Assert.That(received.Fraction, Is.Null);
+                Assert.That(File.ReadAllText(logPath), Does.Contain("INPROGRESS"));
             });
         }
 
@@ -161,7 +179,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             CollectorProgress? received = null;
             log.ProgressChanged += (sender, progress) => received = progress;
 
-            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", -8.73);
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "Downloading", -8.73);
 
             Assert.That(received!.Fraction, Is.EqualTo(0));
         }
@@ -172,7 +190,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             CollectorProgress? received = null;
             log.ProgressChanged += (sender, progress) => received = progress;
 
-            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", 87.3);
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "Downloading", 87.3);
 
             Assert.That(received!.Fraction, Is.EqualTo(1));
         }
@@ -183,7 +201,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             CollectorProgress? received = null;
             log.ProgressChanged += (sender, progress) => received = progress;
 
-            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", 0.61);
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "Downloading", 0.61);
 
             Assert.That(received!.Fraction, Is.EqualTo(0.61));
         }
@@ -196,6 +214,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
 
             log.ReportProgress(
                 CollectorOperation.ImageDownload,
+                OperationStatus.InProgress,
                 "Downloading",
                 new LogInfo(CollectorLogInfoKey.LayerCount, 8));
 
@@ -209,8 +228,8 @@ namespace HoneyGainCollector.Core.IntegrationTests.Logging
             int count = 0;
             log.ProgressChanged += (sender, progress) => count++;
 
-            log.ReportProgress(CollectorOperation.ImageDownload, "One");
-            log.ReportProgress(CollectorOperation.ImageDownload, "Two");
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "One");
+            log.ReportProgress(CollectorOperation.ImageDownload, OperationStatus.InProgress, "Two");
 
             Assert.That(count, Is.EqualTo(2));
         }

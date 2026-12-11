@@ -4,6 +4,8 @@ using System.IO;
 using HoneyGainCollector.Core.Logging;
 using HoneyGainCollector.Core.Processes;
 
+using NuciLog.Core;
+
 namespace HoneyGainCollector.Core.Runtime
 {
     /// <summary>
@@ -49,6 +51,7 @@ namespace HoneyGainCollector.Core.Runtime
 
             log.WriteInfo(
                 CollectorOperation.ImageExecution,
+                OperationStatus.Started,
                 "Starting the image as a native Linux process.");
 
             IRuntimeExecution execution = new LaunchedProcessExecution(processLauncher.Start(request));
@@ -59,6 +62,6 @@ namespace HoneyGainCollector.Core.Runtime
         }
 
         private void OnOutputLineProduced(object? sender, ProcessOutputLine line)
-            => log.WriteRuntimeOutput(CollectorOperation.ImageExecution, line.Text);
+            => log.WriteRuntimeOutput(CollectorOperation.ImageExecution, OperationStatus.InProgress, line.Text);
     }
 }

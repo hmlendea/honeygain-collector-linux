@@ -29,56 +29,59 @@ namespace HoneyGainCollector.Core.IntegrationTests.TestUtilities
         public IReadOnlyList<CollectorProgress> ProgressReports => progressReports;
 
         /// <inheritdoc/>
-        public void WriteInfo(CollectorOperation operation, string message, params LogInfo[] details)
-            => entries.Add(new RecordedLogEntry(operation, message, details, null));
+        public void WriteInfo(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => entries.Add(new RecordedLogEntry(operation, status, message, details, null));
 
         /// <inheritdoc/>
-        public void WriteWarning(CollectorOperation operation, string message, params LogInfo[] details)
-            => entries.Add(new RecordedLogEntry(operation, message, details, null));
+        public void WriteWarning(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => entries.Add(new RecordedLogEntry(operation, status, message, details, null));
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, params LogInfo[] details)
-            => entries.Add(new RecordedLogEntry(operation, message, details, null));
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => entries.Add(new RecordedLogEntry(operation, status, message, details, null));
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, Exception exception)
-            => entries.Add(new RecordedLogEntry(operation, message, [], exception));
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, Exception exception)
+            => entries.Add(new RecordedLogEntry(operation, status, message, [], exception));
 
         /// <inheritdoc/>
         public void WriteError(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             Exception exception,
             params LogInfo[] details)
-            => entries.Add(new RecordedLogEntry(operation, message, details, exception));
+            => entries.Add(new RecordedLogEntry(operation, status, message, details, exception));
 
         /// <inheritdoc/>
-        public void WriteRuntimeOutput(CollectorOperation operation, string message)
-            => entries.Add(new RecordedLogEntry(operation, message, [], null));
+        public void WriteRuntimeOutput(CollectorOperation operation, OperationStatus status, string message)
+            => entries.Add(new RecordedLogEntry(operation, status, message, [], null));
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message)
-            => ReportProgress(operation, message, [], null);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message)
+            => ReportProgress(operation, status, message, [], null);
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details)
-            => ReportProgress(operation, message, details, null);
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
+            => ReportProgress(operation, status, message, details, null);
 
         /// <inheritdoc/>
         public void ReportProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             double fraction,
             params LogInfo[] details)
-            => ReportProgress(operation, message, details, fraction);
+            => ReportProgress(operation, status, message, details, fraction);
 
         private void ReportProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             LogInfo[] details,
             double? fraction)
         {
-            entries.Add(new RecordedLogEntry(operation, message, details, null));
+            entries.Add(new RecordedLogEntry(operation, status, message, details, null));
 
             CollectorProgress progress = new(message, fraction);
             progressReports.Add(progress);

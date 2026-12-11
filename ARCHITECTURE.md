@@ -185,7 +185,7 @@ Failures originate in the network, in the orchestrator, in the archive, in the p
 
 ### Observability
 
-The collector emits one signal: the activity log. `CollectorLog` appends each line through NuciLog to `logs/collector.log`, rotates the file, and also forwards the same records to the standard output and standard error streams. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the orchestrator API key.
+The collector emits one signal: the activity log. `CollectorLog` writes each line through NuciLog to the configured file, which creates its parent directory and rotates retained files. Each record includes the collector operation and operation status. NuciLog writes formatted records to standard output, while raw program output is forwarded separately. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the orchestrator API key.
 
 ### Configuration
 

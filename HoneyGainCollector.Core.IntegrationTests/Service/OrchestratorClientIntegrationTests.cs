@@ -10,6 +10,8 @@ using HoneyGainCollector.Core.Configuration;
 using HoneyGainCollector.Core.IntegrationTests.TestUtilities;
 using HoneyGainCollector.Core.Service;
 
+using NuciLog.Core;
+
 using NUnit.Framework;
 
 namespace HoneyGainCollector.Core.IntegrationTests.Service
@@ -170,10 +172,12 @@ namespace HoneyGainCollector.Core.IntegrationTests.Service
             {
                 Assert.That(
                     log.Entries.Any(entry => entry.Operation.Name == "AccountRetrieval" &&
+                        entry.Status.Name == OperationStatus.Started.Name &&
                         entry.Message.Contains("Requesting", StringComparison.Ordinal)),
                     Is.True);
                 Assert.That(
                     log.Entries.Any(entry => entry.Operation.Name == "AccountRetrieval" &&
+                        entry.Status.Name == OperationStatus.Success.Name &&
                         entry.Message.Contains("Retrieved", StringComparison.Ordinal)),
                     Is.True);
             });

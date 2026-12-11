@@ -14,7 +14,6 @@ using HoneyGainCollector.Core.Storage;
 
 using NuciLog;
 using NuciLog.Configuration;
-using NuciLog.Core;
 
 using NuciWeb.HTTP;
 
@@ -25,6 +24,7 @@ namespace HoneyGainCollector
     /// </summary>
     internal sealed class LinuxCollectorRuntime : IDisposable
     {
+        private const string DefaultLogFileName = "collector.log";
         private const int StartupWindowSeconds = 20;
 
         private readonly CollectorSettings settings;
@@ -49,17 +49,30 @@ namespace HoneyGainCollector
             paths = new CollectorPaths(baseDirectory, settings.StorageDirectory);
             platform = RuntimePlatform.FromArchitecture(HostArchitecture.GetName());
 
+            // NuciLog creates the log directory itself, but the directory is created first so that a
+            // storage directory without write permission fails before the runtime is composed.
+            paths.EnsureCreated();
+
+            if (string.IsNullOrWhiteSpace(loggerSettings.LogFilePath))
+            {
+                loggerSettings.LogFilePath = DefaultLogFileName;
+            }
+
+            if (!Path.IsPathFullyQualified(loggerSettings.LogFilePath))
+            {
+                loggerSettings.LogFilePath = Path.GetFullPath(
+                    loggerSettings.LogFilePath,
+                    paths.LogsDirectory);
+            }
+
             loggerSettings.IsFileOutputEnabled = true;
             loggerSettings.IsWriteFailureTolerated = true;
-            loggerSettings.LogFilePath = Path.Combine(paths.LogsDirectory, "collector.log");
-            loggerSettings.MaximumRetainedLogFiles = 7;
-            loggerSettings.MinimumLevel = LogLevel.Info;
 
             NuciLogger logger = new(loggerSettings);
             logger.SetSourceContext<LinuxCollectorRuntime>();
 
-            // NuciLog writes only to its file, so the records are also echoed to the standard
-            // streams to keep the activity visible while the collector runs in the foreground.
+            // NuciLog already writes every record to the standard output, so the decorator echoes only
+            // the runtime output and never duplicates a collector record.
             log = new ConsoleCollectorLog(new CollectorLog(logger));
 
             httpClient = HttpClientCreator.Create();

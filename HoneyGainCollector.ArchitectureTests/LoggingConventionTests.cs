@@ -40,6 +40,32 @@ namespace HoneyGainCollector.ArchitectureTests
         }
 
         [Test]
+        public void GivenProductionSources_WhenCheckingLogging_ThenEveryCollectorRecordCarriesAnOperationStatus()
+        {
+            foreach (string source in ArchitectureResources.GetPaths(ArchitectureResources.ProductionSourcePrefix))
+            {
+                SyntaxNode root = Parse(source).GetRoot();
+
+                InvocationExpressionSyntax[] collectorCalls = root.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(invocation => invocation.Expression is MemberAccessExpressionSyntax access &&
+                        IsCollectorLogMember(access.Name.Identifier.ValueText))
+                    .ToArray();
+
+                foreach (InvocationExpressionSyntax call in collectorCalls)
+                {
+                    bool carriesStatus = call.ArgumentList.Arguments
+                        .Any(argument => CarriesOperationStatus(argument) || CarriesStatusArgument(argument));
+
+                    Assert.That(
+                        carriesStatus,
+                        Is.True,
+                        $"{source}: every collector record must receive an operation status.");
+                }
+            }
+        }
+
+        [Test]
         public void GivenProductionSources_WhenCheckingLogging_ThenExceptionsUseTheDedicatedArgument()
         {
             foreach (string source in ArchitectureResources.GetPaths(ArchitectureResources.ProductionSourcePrefix))
@@ -75,5 +101,17 @@ namespace HoneyGainCollector.ArchitectureTests
 
         private static bool IsLoggerMember(string name)
             => name is "Info" or "Warn" or "Warning" or "Error" or "Debug" or "Fatal" or "WriteInfo" or "WriteWarning" or "WriteError";
+
+        private static bool IsCollectorLogMember(string name)
+            => name is "WriteInfo" or "WriteWarning" or "WriteError" or "WriteRuntimeOutput" or "ReportProgress";
+
+        private static bool CarriesOperationStatus(ArgumentSyntax argument)
+            => argument.Expression is MemberAccessExpressionSyntax access &&
+                access.Expression is IdentifierNameSyntax receiver &&
+                string.Equals(receiver.Identifier.ValueText, "OperationStatus", StringComparison.Ordinal);
+
+        private static bool CarriesStatusArgument(ArgumentSyntax argument)
+            => argument.Expression is IdentifierNameSyntax identifier &&
+                string.Equals(identifier.Identifier.ValueText, "status", StringComparison.Ordinal);
     }
 }

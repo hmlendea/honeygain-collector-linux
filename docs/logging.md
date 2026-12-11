@@ -2,11 +2,11 @@
 
 ## Framework and destination
 
-`LinuxCollectorRuntime` configures `NuciLogger` with info-level minimum logging, file output, tolerated write failures, and `logs/collector.log` as the destination. Up to seven retained log files are configured by the runtime.
+`LinuxCollectorRuntime` configures `NuciLogger` with the settings bound from `nuciLoggerSettings`, enables file output, tolerates write failures, creates the log directory before logger construction, and resolves relative log paths inside `logs/`. NuciLog creates parent directories and rotates retained files on write.
 
-## Operations and fields
+## Operations, statuses, and fields
 
-Operations include account retrieval, image resolution, image download, image execution, image retention, and general collector activity. Structured fields include the repository, the tag, the platform, the digest, the layer number and count, the byte count, the exit code, the retry interval, the removed image count, and the device name.
+Every record carries a collector operation and an `OperationStatus` such as `Started`, `InProgress`, `Success`, or `Failure`. Operations include account retrieval, image resolution, image download, image execution, image retention, and general collector activity. Structured fields include the repository, the tag, the platform, the digest, the layer number and count, the byte count, the exit code, the retry interval, the removed image count, and the device name.
 
 ## Sensitive data
 

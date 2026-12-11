@@ -9,6 +9,8 @@ using HoneyGainCollector.Core.Configuration;
 using HoneyGainCollector.Core.IntegrationTests.TestUtilities;
 using HoneyGainCollector.Core.Service;
 
+using NuciLog.Core;
+
 using NUnit.Framework;
 
 namespace HoneyGainCollector.Core.IntegrationTests.Service
@@ -65,6 +67,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Service
             Assert.Multiple(() =>
             {
                 Assert.That(entry.Exception, Is.TypeOf<InvalidOperationException>());
+                Assert.That(entry.Status.Name, Is.EqualTo(OperationStatus.Failure.Name));
                 Assert.That(entry.Message, Does.Contain("could not be retrieved"));
                 Assert.That(
                     log.Entries.Any(logEntry => GetDetailValue(logEntry, "RetryMinutes") is not null),

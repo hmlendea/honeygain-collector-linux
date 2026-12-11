@@ -32,44 +32,46 @@ namespace HoneyGainCollector.Core.UnitTests.TestUtilities
         public IReadOnlyList<CollectorProgress> ProgressReports => progressReports;
 
         /// <inheritdoc/>
-        public void WriteInfo(CollectorOperation operation, string message, params LogInfo[] details)
+        public void WriteInfo(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
             => messages.Add(message);
 
         /// <inheritdoc/>
-        public void WriteWarning(CollectorOperation operation, string message, params LogInfo[] details)
+        public void WriteWarning(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
             => messages.Add(message);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, params LogInfo[] details)
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
             => messages.Add(message);
 
         /// <inheritdoc/>
-        public void WriteError(CollectorOperation operation, string message, Exception exception)
+        public void WriteError(CollectorOperation operation, OperationStatus status, string message, Exception exception)
             => messages.Add(message);
 
         /// <inheritdoc/>
         public void WriteError(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             Exception exception,
             params LogInfo[] details)
             => messages.Add(message);
 
         /// <inheritdoc/>
-        public void WriteRuntimeOutput(CollectorOperation operation, string message)
+        public void WriteRuntimeOutput(CollectorOperation operation, OperationStatus status, string message)
             => messages.Add(message);
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message)
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message)
             => ReportProgress(operation, message, (double?)null);
 
         /// <inheritdoc/>
-        public void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details)
+        public void ReportProgress(CollectorOperation operation, OperationStatus status, string message, params LogInfo[] details)
             => ReportProgress(operation, message, (double?)null);
 
         /// <inheritdoc/>
         public void ReportProgress(
             CollectorOperation operation,
+            OperationStatus status,
             string message,
             double fraction,
             params LogInfo[] details)

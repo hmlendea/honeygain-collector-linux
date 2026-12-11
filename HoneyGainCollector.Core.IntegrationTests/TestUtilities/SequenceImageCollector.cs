@@ -12,19 +12,13 @@ namespace HoneyGainCollector.Core.IntegrationTests.TestUtilities
     /// <summary>
     /// Returns a scripted sequence of run reports and counts the calls it received.
     /// </summary>
-    public sealed class SequenceImageCollector : IImageCollector
+    /// <remarks>
+    /// Initialises a new instance of the <see cref="SequenceImageCollector"/> class.
+    /// </remarks>
+    /// <param name="reports">The reports to return, in order; the last repeats once exhausted.</param>
+    public sealed class SequenceImageCollector(params CollectorRunReport[] reports) : IImageCollector
     {
-        private readonly Queue<CollectorRunReport> reports;
-
-        /// <summary>
-        /// Initialises a new instance of the <see cref="SequenceImageCollector"/> class.
-        /// </summary>
-        /// <param name="reports">The reports to return, in order; the last repeats once exhausted.</param>
-        public SequenceImageCollector(params CollectorRunReport[] reports)
-        {
-            this.reports = new Queue<CollectorRunReport>(reports);
-            LastReport = reports[reports.Length - 1];
-        }
+        private readonly Queue<CollectorRunReport> reports = new(reports);
 
         /// <summary>
         /// Gets the number of runs that were requested.
@@ -34,7 +28,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.TestUtilities
         /// <summary>
         /// Gets the last report that was returned.
         /// </summary>
-        public CollectorRunReport LastReport { get; }
+        public CollectorRunReport LastReport { get; } = reports[reports.Length - 1];
 
         /// <summary>
         /// Gets the settings that accompanied the last run.

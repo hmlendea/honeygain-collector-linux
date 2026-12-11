@@ -10,7 +10,7 @@ Run the executable. The collector resolves the latest image, extracts it when th
 
 ## Observe
 
-Read `logs/collector.log` or the standard error stream to follow the resolution, the download, the extracted size, the program output, the exit codes, and the retries.
+Read the configured log file or standard output to follow the resolution, the download, the extracted size, the program output, the exit codes, and the retries. Each record includes its operation and operation status.
 
 ## Maintain
 
