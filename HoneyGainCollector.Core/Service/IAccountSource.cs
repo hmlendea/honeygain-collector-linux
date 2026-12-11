@@ -16,6 +16,6 @@ namespace HoneyGainCollector.Core.Service
         /// <param name="settings">The settings that hold the endpoint, the API key, and the device name.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>The retrieved account credentials.</returns>
-        Task<AccountCredentials> GetAccountAsync(CollectorSettings settings, CancellationToken cancellationToken);
+        public Task<AccountCredentials> GetAccountAsync(CollectorSettings settings, CancellationToken cancellationToken);
     }
 }

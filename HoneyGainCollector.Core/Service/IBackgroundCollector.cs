@@ -15,6 +15,6 @@ namespace HoneyGainCollector.Core.Service
         /// </summary>
         /// <param name="settings">The settings of the collector.</param>
         /// <param name="cancellationToken">The token that cancels the loop.</param>
-        Task RunContinuouslyAsync(CollectorSettings settings, CancellationToken cancellationToken);
+        public Task RunContinuouslyAsync(CollectorSettings settings, CancellationToken cancellationToken);
     }
 }

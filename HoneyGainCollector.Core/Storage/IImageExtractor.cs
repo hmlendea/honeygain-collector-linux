@@ -18,7 +18,7 @@ namespace HoneyGainCollector.Core.Storage
         /// <param name="runtimeRoot">The directory that receives the layer contents.</param>
         /// <param name="cancellationToken">The token that cancels the extraction.</param>
         /// <returns>The number of bytes that the layer extracted to.</returns>
-        Task<long> ExtractLayerAsync(
+        public Task<long> ExtractLayerAsync(
             Stream layerStream,
             long compressedSize,
             bool isGzipCompressed,

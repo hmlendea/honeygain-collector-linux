@@ -36,7 +36,7 @@ namespace HoneyGainCollector.Core.Logging
         /// <param name="operation">The operation that produced the line.</param>
         /// <param name="message">The text of the line.</param>
         /// <param name="details">The structured details of the line.</param>
-        void WriteError(CollectorOperation operation, string message, params LogInfo[] details);
+        public void WriteError(CollectorOperation operation, string message, params LogInfo[] details);
 
         /// <summary>
         /// Records an error line that carries an exception.
@@ -44,7 +44,7 @@ namespace HoneyGainCollector.Core.Logging
         /// <param name="operation">The operation that produced the line.</param>
         /// <param name="message">The text of the line.</param>
         /// <param name="exception">The exception that terminated the step.</param>
-        void WriteError(CollectorOperation operation, string message, Exception exception);
+        public void WriteError(CollectorOperation operation, string message, Exception exception);
 
         /// <summary>
         /// Records an error line that carries an exception and structured details.
@@ -53,7 +53,7 @@ namespace HoneyGainCollector.Core.Logging
         /// <param name="message">The text of the line.</param>
         /// <param name="exception">The exception that terminated the step.</param>
         /// <param name="details">The structured details of the line.</param>
-        void WriteError(
+        public void WriteError(
             CollectorOperation operation,
             string message,
             Exception exception,
@@ -71,7 +71,7 @@ namespace HoneyGainCollector.Core.Logging
         /// </summary>
         /// <param name="operation">The operation that is in progress.</param>
         /// <param name="message">A human-readable description of the current step.</param>
-        void ReportProgress(CollectorOperation operation, string message);
+        public void ReportProgress(CollectorOperation operation, string message);
 
         /// <summary>
         /// Reports progress without a determinate completion fraction and with structured details.
@@ -79,7 +79,7 @@ namespace HoneyGainCollector.Core.Logging
         /// <param name="operation">The operation that is in progress.</param>
         /// <param name="message">A human-readable description of the current step.</param>
         /// <param name="details">The structured details of the step.</param>
-        void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details);
+        public void ReportProgress(CollectorOperation operation, string message, params LogInfo[] details);
 
         /// <summary>
         /// Reports progress with a determinate completion fraction.
@@ -88,7 +88,7 @@ namespace HoneyGainCollector.Core.Logging
         /// <param name="message">A human-readable description of the current step.</param>
         /// <param name="fraction">The completion fraction.</param>
         /// <param name="details">The structured details of the step.</param>
-        void ReportProgress(
+        public void ReportProgress(
             CollectorOperation operation,
             string message,
             double fraction,

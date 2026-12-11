@@ -11,6 +11,6 @@ namespace HoneyGainCollector.Core.Runtime
         /// Gets the address of every available name server.
         /// </summary>
         /// <returns>The addresses of the name servers.</returns>
-        IEnumerable<string> GetAddresses();
+        public IEnumerable<string> GetAddresses();
     }
 }

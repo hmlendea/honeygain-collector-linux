@@ -18,7 +18,7 @@ namespace HoneyGainCollector.Core.Registry
         /// <param name="settings">The settings that hold the registry addresses.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>The anonymous access token.</returns>
-        Task<string> RequestAccessTokenAsync(CollectorSettings settings, CancellationToken cancellationToken);
+        public Task<string> RequestAccessTokenAsync(CollectorSettings settings, CancellationToken cancellationToken);
 
         /// <summary>
         /// Resolves the platform-specific manifest of the configured image.
@@ -28,7 +28,7 @@ namespace HoneyGainCollector.Core.Registry
         /// <param name="architecture">The required architecture, such as <c>arm64</c>.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>The resolved manifest and its digest.</returns>
-        Task<ResolvedImageManifest> ResolveManifestAsync(
+        public Task<ResolvedImageManifest> ResolveManifestAsync(
             CollectorSettings settings,
             string accessToken,
             string architecture,
@@ -42,7 +42,7 @@ namespace HoneyGainCollector.Core.Registry
         /// <param name="digest">The digest of the layer blob.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>The stream over the compressed layer.</returns>
-        Task<Stream> OpenLayerAsync(
+        public Task<Stream> OpenLayerAsync(
             CollectorSettings settings,
             string accessToken,
             string digest,
