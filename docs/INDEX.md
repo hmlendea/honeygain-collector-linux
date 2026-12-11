@@ -44,7 +44,6 @@ HoneyGain Collector Linux is a .NET console application that obtains the configu
 - [Architecture](../ARCHITECTURE.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Privacy](../PRIVACY.md)
-- [Roadmap](../ROADMAP.md)
 - [Security](../SECURITY.md)
 - [License](../LICENSE)
 

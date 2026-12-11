@@ -35,7 +35,6 @@ A Linux console application that downloads the latest `honeygain/honeygain` imag
 - [Architecture](#architecture)
 - [Deployment](#deployment)
   - [Observability](#observability)
-- [Roadmap](#roadmap)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
@@ -105,7 +104,7 @@ The collector binds its configuration from `appsettings.json`, which is read fro
 
 ### Settings
 
-The subsequent settings are recognised under the `collectorSettings` section:
+The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Account | `deviceName` | `string` | — | Yes | The device name that the orchestrator assigns to this host. |
@@ -245,10 +244,6 @@ WantedBy=multi-user.target
 ### Observability
 
 The collector writes progress, registry activity, extraction status, program output, exit codes, and retries to `logs/collector.log`, and it forwards the same records to the standard error stream through `NuciLog`. Credentials and keys are never written.
-
-## 🗺️ Roadmap
-
-See [ROADMAP.md](./ROADMAP.md) for planned work and forthcoming changes.
 
 ## 📚 Documentation
 

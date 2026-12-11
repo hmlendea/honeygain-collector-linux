@@ -299,5 +299,4 @@ A new executor must keep the launch plan contract: it receives a `RuntimeLaunchP
 - [README.md](./README.md)
 - [SECURITY.md](./SECURITY.md)
 - [PRIVACY.md](./PRIVACY.md)
-- [ROADMAP.md](./ROADMAP.md)
 - [CONTRIBUTING.md](./CONTRIBUTING.md)

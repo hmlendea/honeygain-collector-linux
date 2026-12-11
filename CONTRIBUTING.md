@@ -34,7 +34,7 @@ This document covers the guidelines and processes for contributing to this proje
 
 ### Suggesting Enhancements
 
-- Check the [ROADMAP](./ROADMAP.md) and the existing discussions.
+- Check the existing discussions.
 - Explain the use case and expected conduct.
 - Consider the implementation complexity.
 

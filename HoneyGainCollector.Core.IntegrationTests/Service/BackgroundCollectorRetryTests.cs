@@ -36,7 +36,7 @@ namespace HoneyGainCollector.Core.IntegrationTests.Service
 
             using CancellationTokenSource cancellationSource = new();
 
-            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
+            await RunUntilCancelledAsync(background, cancellationSource, () => collector.CallCount >= 2).ConfigureAwait(false);
 
             Assert.Multiple(() =>
             {
@@ -154,17 +154,30 @@ namespace HoneyGainCollector.Core.IntegrationTests.Service
             Assert.That(async () => await loop, Throws.Nothing);
         }
 
+        /// <summary>
+        /// Runs the loop until it has repeated as often as the caller requires, then cancels it.
+        /// </summary>
+        /// <param name="background">The loop under test.</param>
+        /// <param name="cancellationSource">The source that ends the loop.</param>
+        /// <param name="hasRepeated">Reports whether the loop has repeated as often as the caller requires.</param>
         private static async Task RunUntilCancelledAsync(
             BackgroundCollector background,
-            CancellationTokenSource cancellationSource)
+            CancellationTokenSource cancellationSource,
+            Func<bool>? hasRepeated = null)
         {
             Task loop = background.RunContinuouslyAsync(ValidSettings, cancellationSource.Token);
 
-            while (loop.IsCompleted is false)
+            using CancellationTokenSource grace = new(TimeSpan.FromSeconds(10));
+
+            do
             {
                 await Task.Delay(2).ConfigureAwait(false);
-                cancellationSource.Cancel();
             }
+            while (!loop.IsCompleted &&
+                hasRepeated?.Invoke() is false &&
+                !grace.IsCancellationRequested);
+
+            cancellationSource.Cancel();
 
             await loop.ConfigureAwait(false);
         }
