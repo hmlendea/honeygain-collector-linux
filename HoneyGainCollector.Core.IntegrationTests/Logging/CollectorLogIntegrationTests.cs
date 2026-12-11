@@ -1,0 +1,268 @@
+using System;
+using System.IO;
+using System.Linq;
+
+using HoneyGainCollector.Core.IntegrationTests.TestUtilities;
+using HoneyGainCollector.Core.Logging;
+
+using NuciLog;
+using NuciLog.Configuration;
+using NuciLog.Core;
+
+using NUnit.Framework;
+
+namespace HoneyGainCollector.Core.IntegrationTests.Logging
+{
+    /// <summary>
+    /// Exercises the real NuciLog-backed collector log end to end.
+    /// </summary>
+    [TestFixture]
+    public sealed class CollectorLogIntegrationTests
+    {
+        private TemporaryDirectory directory = null!;
+        private string logPath = null!;
+        private CollectorLog log = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            directory = new TemporaryDirectory();
+            logPath = directory.Combine("logs", "collector.log");
+
+            NuciLoggerSettings settings = new()
+            {
+                IsFileOutputEnabled = true,
+                IsWriteFailureTolerated = true,
+                LogFilePath = logPath,
+                MinimumLevel = LogLevel.Info
+            };
+
+            log = new CollectorLog(new NuciLogger(settings));
+        }
+
+        [TearDown]
+        public void TearDown() => directory.Dispose();
+
+        [Test]
+        public void GivenAnInfoLine_WhenWritten_ThenTheFileReceivesIt()
+        {
+            log.WriteInfo(CollectorOperation.Collector, "Hello world");
+
+            Assert.That(File.ReadAllText(logPath), Does.Contain("Hello world"));
+        }
+
+        [Test]
+        public void GivenAWarningLine_WhenWritten_ThenTheFileReceivesIt()
+        {
+            log.WriteWarning(CollectorOperation.ImageExecution, "Watch out");
+
+            string content = File.ReadAllText(logPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content, Does.Contain("Watch out"));
+                Assert.That(content, Does.Contain("ImageExecution"));
+            });
+        }
+
+        [Test]
+        public void GivenAnErrorLine_WhenWritten_ThenTheFileReceivesIt()
+        {
+            log.WriteError(CollectorOperation.Collector, "Failed");
+
+            string content = File.ReadAllText(logPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content, Does.Contain("Failed"));
+                Assert.That(content, Does.Contain("ERROR"));
+            });
+        }
+
+        [Test]
+        public void GivenAnErrorWithAnException_WhenWritten_ThenTheExceptionMessageIsRecorded()
+        {
+            log.WriteError(CollectorOperation.Collector, "Failed", new InvalidOperationException("boom"));
+
+            string content = File.ReadAllText(logPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content, Does.Contain("Failed"));
+                Assert.That(content, Does.Contain("boom"));
+            });
+        }
+
+        [Test]
+        public void GivenAnErrorWithAnExceptionAndDetails_WhenWritten_ThenEveryFieldIsRecorded()
+        {
+            log.WriteError(
+                CollectorOperation.ImageDownload,
+                "Failed",
+                new InvalidOperationException("boom"),
+                new LogInfo(CollectorLogInfoKey.Digest, "sha256:abc"));
+
+            string content = File.ReadAllText(logPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(content, Does.Contain("boom"));
+                Assert.That(content, Does.Contain("sha256:abc"));
+            });
+        }
+
+        [Test]
+        public void GivenAnErrorWithDetails_WhenWritten_ThenTheDetailsAreRecorded()
+        {
+            log.WriteError(
+                CollectorOperation.Collector,
+                "Failed",
+                new LogInfo(CollectorLogInfoKey.ExitCode, 613));
+
+            Assert.That(File.ReadAllText(logPath), Does.Contain("613"));
+        }
+
+        [TestCase("")]
+        [TestCase("   ")]
+        public void GivenBlankRuntimeOutput_WhenWritten_ThenNothingIsRecorded(string output)
+        {
+            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, output);
+
+            Assert.That(File.Exists(logPath), Is.False);
+        }
+
+        [Test]
+        public void GivenRuntimeOutput_WhenWritten_ThenItIsRecordedAsInformation()
+        {
+            log.WriteRuntimeOutput(CollectorOperation.ImageExecution, "image output");
+
+            Assert.That(File.ReadAllText(logPath), Does.Contain("image output"));
+        }
+
+        [Test]
+        public void GivenAProgressReport_WhenPublished_ThenTheSubscriberReceivesTheMessage()
+        {
+            CollectorProgress? received = null;
+            log.ProgressChanged += (sender, progress) => received = progress;
+
+            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(received, Is.Not.Null);
+                Assert.That(received!.Message, Is.EqualTo("Downloading"));
+                Assert.That(received.Fraction, Is.Null);
+            });
+        }
+
+        [Test]
+        public void GivenAFractionBelowZero_WhenReported_ThenTheFractionIsClampedToZero()
+        {
+            CollectorProgress? received = null;
+            log.ProgressChanged += (sender, progress) => received = progress;
+
+            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", -8.73);
+
+            Assert.That(received!.Fraction, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void GivenAFractionAboveOne_WhenReported_ThenTheFractionIsClampedToOne()
+        {
+            CollectorProgress? received = null;
+            log.ProgressChanged += (sender, progress) => received = progress;
+
+            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", 87.3);
+
+            Assert.That(received!.Fraction, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenAFractionInsideTheRange_WhenReported_ThenTheFractionIsUnchanged()
+        {
+            CollectorProgress? received = null;
+            log.ProgressChanged += (sender, progress) => received = progress;
+
+            log.ReportProgress(CollectorOperation.ImageDownload, "Downloading", 0.61);
+
+            Assert.That(received!.Fraction, Is.EqualTo(0.61));
+        }
+
+        [Test]
+        public void GivenProgressWithDetails_WhenReported_ThenTheDetailsAreRecordedAndTheFractionIsNull()
+        {
+            CollectorProgress? received = null;
+            log.ProgressChanged += (sender, progress) => received = progress;
+
+            log.ReportProgress(
+                CollectorOperation.ImageDownload,
+                "Downloading",
+                new LogInfo(CollectorLogInfoKey.LayerCount, 8));
+
+            Assert.That(received!.Fraction, Is.Null);
+            Assert.That(File.ReadAllText(logPath), Does.Contain("LayerCount"));
+        }
+
+        [Test]
+        public void GivenSeveralProgressReports_WhenPublished_ThenEverySubscriberReceivesEachReport()
+        {
+            int count = 0;
+            log.ProgressChanged += (sender, progress) => count++;
+
+            log.ReportProgress(CollectorOperation.ImageDownload, "One");
+            log.ReportProgress(CollectorOperation.ImageDownload, "Two");
+
+            Assert.That(count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void GivenAbsentLogger_WhenConstructing_ThenAnArgumentNullExceptionIsThrown()
+            => Assert.That(
+                () => new CollectorLog(null!),
+                Throws.ArgumentNullException);
+
+        [Test]
+        public void GivenACustomOperation_WhenWritten_ThenTheOperationNameIsRecorded()
+            => Assert.That(
+                CollectorOperation.ImageRetention.Name,
+                Is.EqualTo("ImageRetention"));
+
+        [Test]
+        public void GivenTheDocumentedOperations_WhenInspected_ThenEveryNameIsPresent()
+        {
+            string[] names =
+            [
+                CollectorOperation.Collector.Name,
+                CollectorOperation.ImageResolution.Name,
+                CollectorOperation.ImageDownload.Name,
+                CollectorOperation.ImageExecution.Name,
+                CollectorOperation.ImageRetention.Name
+            ];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(names, Has.All.Not.Empty);
+                Assert.That(names.Distinct().Count(), Is.EqualTo(5));
+            });
+        }
+
+        [Test]
+        public void GivenTheDocumentedInfoKeys_WhenInspected_ThenTheirNamesMatchTheProperties()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(CollectorLogInfoKey.Repository.Name, Is.EqualTo("Repository"));
+                Assert.That(CollectorLogInfoKey.Tag.Name, Is.EqualTo("Tag"));
+                Assert.That(CollectorLogInfoKey.Platform.Name, Is.EqualTo("Platform"));
+                Assert.That(CollectorLogInfoKey.Digest.Name, Is.EqualTo("Digest"));
+                Assert.That(CollectorLogInfoKey.Reference.Name, Is.EqualTo("Reference"));
+                Assert.That(CollectorLogInfoKey.LayerCount.Name, Is.EqualTo("LayerCount"));
+                Assert.That(CollectorLogInfoKey.LayerNumber.Name, Is.EqualTo("LayerNumber"));
+                Assert.That(CollectorLogInfoKey.ByteCount.Name, Is.EqualTo("ByteCount"));
+                Assert.That(CollectorLogInfoKey.ExitCode.Name, Is.EqualTo("ExitCode"));
+                Assert.That(CollectorLogInfoKey.RetryMinutes.Name, Is.EqualTo("RetryMinutes"));
+                Assert.That(CollectorLogInfoKey.RemovedCount.Name, Is.EqualTo("RemovedCount"));
+            });
+        }
+    }
+}

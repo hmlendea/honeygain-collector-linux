@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HoneyGainCollector.ArchitectureTests</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <ExcludeFromCodeCoverage>true</ExcludeFromCodeCoverage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
+    <PackageReference Include="TngTech.ArchUnitNET.NUnit" Version="0.13.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HoneyGainCollector.Core\HoneyGainCollector.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core\**\*.cs" Exclude="..\HoneyGainCollector.Core\bin\**\*;..\HoneyGainCollector.Core\obj\**\*">
+      <LogicalName>ProductionSources/Core/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector\**\*.cs" Exclude="..\HoneyGainCollector\bin\**\*;..\HoneyGainCollector\obj\**\*">
+      <LogicalName>ProductionSources/Linux/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core.UnitTests\**\*.cs" Exclude="..\HoneyGainCollector.Core.UnitTests\bin\**\*;..\HoneyGainCollector.Core.UnitTests\obj\**\*">
+      <LogicalName>UnitTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core.IntegrationTests\**\*.cs" Exclude="..\HoneyGainCollector.Core.IntegrationTests\bin\**\*;..\HoneyGainCollector.Core.IntegrationTests\obj\**\*">
+      <LogicalName>IntegrationTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.slnx">
+      <LogicalName>ProjectFiles/HoneyGainCollector.slnx</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core\HoneyGainCollector.Core.csproj">
+      <LogicalName>ProjectFiles/HoneyGainCollector.Core/HoneyGainCollector.Core.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector\HoneyGainCollector.csproj">
+      <LogicalName>ProjectFiles/HoneyGainCollector/HoneyGainCollector.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core.UnitTests\HoneyGainCollector.Core.UnitTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainCollector.Core.UnitTests/HoneyGainCollector.Core.UnitTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.Core.IntegrationTests\HoneyGainCollector.Core.IntegrationTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainCollector.Core.IntegrationTests/HoneyGainCollector.Core.IntegrationTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainCollector.ArchitectureTests\HoneyGainCollector.ArchitectureTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainCollector.ArchitectureTests/HoneyGainCollector.ArchitectureTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\*.md">
+      <LogicalName>RepositoryFiles/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>
