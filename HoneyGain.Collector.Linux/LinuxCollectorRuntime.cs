@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 using HoneyGain.ImageRuntime.Configuration;
 using HoneyGain.ImageRuntime.Logging;
+using HoneyGain.ImageRuntime.Processes;
 using HoneyGain.ImageRuntime.Registry;
 using HoneyGain.ImageRuntime.Runtime;
 using HoneyGain.ImageRuntime.Service;
@@ -22,7 +23,7 @@ namespace HoneyGain.Collector.Linux
     /// <summary>
     /// Composes and runs the image runtime on Linux.
     /// </summary>
-    internal sealed class LinuxCollectorRuntime : IDisposable
+    internal sealed class LinuxCollectorRuntime : ILinuxCollectorRuntime
     {
         private const int StartupWindowSeconds = 20;
 
@@ -82,7 +83,7 @@ namespace HoneyGain.Collector.Linux
             ImageRuntimePaths paths = new(AppContext.BaseDirectory, settings.StorageDirectory);
             RuntimePlatform platform = RuntimePlatform.FromArchitecture(GetImageArchitecture());
             IRuntimeExecutor executor = new NativeRuntimeExecutor(
-                new HoneyGain.ImageRuntime.Processes.SystemProcessLauncher(),
+                new SystemProcessLauncher(),
                 log,
                 new NetworkInterfaceNameServerSource());
             IImageRunner runner = new ImageRunner(

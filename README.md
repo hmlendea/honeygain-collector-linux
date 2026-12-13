@@ -172,6 +172,8 @@ dotnet run --project HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj
 dotnet test HoneyGain.Collector.Linux.slnx -c Release
 ```
 
+The solution includes `HoneyGain.Collector.Linux.ArchitectureTests`, which validates project metadata, source conventions, assembly boundaries, naming and accessibility contracts, null/error-handling forms, configuration-key safety, and security-sensitive constructs. These tests are static fitness checks; runtime behaviour and package internals remain covered by their respective execution and package-level verification.
+
 ### Continuous Integration
 
 The `.NET` workflow restores and builds the solution on every push and pull request to `master`. Reproduce it locally with the build command above.
