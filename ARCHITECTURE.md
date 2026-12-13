@@ -35,13 +35,13 @@ HoneyGain Collector Linux runs the official HoneyGain program on a Linux host wi
 
 ## 🌐 System Context
 
-The collector is one process on the host. It exchanges data with the Docker registry and the gatherers orchestrator over HTTPS, it starts the extracted program as a child process, and it binds its configuration from `appsettings.json` beside its executable. The image publisher is upstream of the registry and controls the image contents.
+The collector is one process on the host. It exchanges data with the Docker registry and the HoneyGain Orchestrator over HTTPS, it starts the extracted program as a child process, and it binds its configuration from `appsettings.json` beside its executable. The image publisher is upstream of the registry and controls the image contents.
 
 ```mermaid
 graph LR
     Operator[Host operator] -->|configures and runs| Collector[HoneyGain Collector Linux]
     Collector -->|anonymous pull token, manifest, layers| Registry[Docker registry]
-    Collector -->|device account assignment| Orchestrator[Gatherers orchestrator]
+    Collector -->|device account assignment| Orchestrator[HoneyGain Orchestrator]
     Collector -->|starts with account arguments| Program[Extracted honeygain program]
     Program -->|account traffic| HoneyGain[HoneyGain service]
     Collector -->|reads| Settings[(appsettings.json)]
@@ -52,20 +52,21 @@ graph LR
 
 The principal external boundaries are:
 - **Docker registry:** The collector requests an anonymous pull token, resolves the platform manifest, and downloads the layers. The registry is owned by the image distributor.
-- **Gatherers orchestrator:** The collector requests the account credentials that are assigned to the configured device name, using a bearer API key. The orchestrator is owned by the project maintainer.
+- **HoneyGain Orchestrator:** The collector requests the account credentials that are assigned to the configured device name, using a bearer API key. The orchestrator is owned by the project maintainer.
 - **Extracted program:** The collector starts the program from the extracted file system and forwards its output. The program is owned by its publisher, not by this repository.
 - **HoneyGain service:** The extracted program contacts HoneyGain with the account credentials. The collector forwards that traffic but does not inspect it.
 - **Host operator:** The operator enters the configuration and controls the host storage.
 
 ## 🏗️ Architectural Style
 
-The repository implements a thin-host composition style. The Linux host loads configuration, creates shared-runtime services, selects the host architecture, and handles process signals; HoneyGain.ImageRuntime owns image retrieval, extraction, persistence, runtime execution, logging, and retry orchestration.
+The repository implements a thin-host composition style. The Linux host loads configuration, creates shared-runtime services, selects the host architecture, and handles process signals; HoneyGain.ImageRuntime owns image retrieval, extraction, persistence, runtime execution, logging, and retry orchestration, while HoneyGain.Orchestrator.Client owns account retrieval.
 
 ```mermaid
 graph TB
     subgraph Linux["HoneyGain.Collector.Linux (net10.0)"]
         PR[Program]
         RT[LinuxCollectorRuntime]
+        CR[CredentialApplyingImageRunner]
         PL[SystemProcessLauncher package]
         AR[Architecture mapping]
     end
@@ -79,7 +80,8 @@ graph TB
         LG[ImageRuntimeLog]
     end
     PR --> RT
-    RT --> BG
+    RT --> CR
+    CR --> BG
     BG --> IG
     IG --> RC
     IG --> EX
@@ -91,8 +93,9 @@ graph TB
 
 The principal architecture boundaries are:
 - **Shared package:** HoneyGain.ImageRuntime owns image-runtime behaviour and exposes the public composition contracts.
+- **Orchestrator package:** HoneyGain.Orchestrator.Client owns the typed account-assignment contract.
 - **Linux host:** HoneyGain.Collector.Linux loads settings, creates platform services, maps the architecture, and handles cancellation.
-- **Composition root:** `LinuxCollectorRuntime` wires the shared package services and the Linux HTTP and signal facilities.
+- **Composition root:** `LinuxCollectorRuntime` wires the shared packages and the Linux HTTP and signal facilities.
 
 ## 🔄 Runtime Process
 
@@ -115,15 +118,16 @@ flowchart TD
 
 The principal runtime sequence is:
 1. `Program.Main` binds `appsettings.json` beside the executable and refuses to start when the device name, the orchestrator URL, or the orchestrator API key is absent.
-2. `LinuxCollectorRuntime` composes the package services, resolves the host architecture, and enters `BackgroundImageRunner.RunContinuouslyAsync`.
-3. Each iteration requests the account from the orchestrator, resolves the latest digest, extracts it when it is new, starts it, waits for exit, and then waits for the configured retry interval before the next iteration.
+2. `LinuxCollectorRuntime` composes the package services, the `HoneyGain.Orchestrator.Client`, and the host architecture, then enters `BackgroundImageRunner.RunContinuouslyAsync`.
+3. Each iteration requests the account from the orchestrator decorator, applies the credentials to the runtime settings, resolves the latest digest, extracts it when it is new, starts it, waits for exit, and then waits for the configured retry interval before the next iteration.
 
 ## 🧩 Components
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
 | `LinuxCollectorRuntime` | Composes the package services with Linux configuration and HTTP facilities and exposes the continuous run | `ImageRunner`, `ImageRuntimeLog`, `ImageRuntimePaths`, `LinuxCollectorRuntime`, `NativeRuntimeExecutor` | Owned by the process for the duration of the run |
-| `BackgroundImageRunner` | Requests the device account and repeats the run with the retry interval | `IImageRunner`, `IAccountSource`, `IImageRuntimeLog` | Created per run |
+| `BackgroundImageRunner` | Repeats the image run with the retry interval | `IImageRunner`, `IImageRuntimeLog` | Created per run |
+| `CredentialApplyingImageRunner` | Retrieves fresh account credentials and applies them before each image run | `IImageRunner`, `IOrchestratorClient`, `OrchestratorSettings` | Created per run |
 | `ImageRunner` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `IImageRuntimePaths` | Created per run |
 | `RegistryClient` | Speaks the Docker Registry HTTP API v2 | `HttpClient` | Created per run |
 | `ImageExtractor` | Unpacks a layer into the runtime root with bounds | `System.Formats.Tar` | Created per run |
@@ -163,8 +167,8 @@ flowchart LR
 
 | Interface or Integration | Direction | Contract | Owner | Failure Semantics |
 |--------------------------|-----------|----------|-------|-------------------|
-| Docker Registry HTTP API v2 | Outbound | HTTPS: token request, manifest request with the tag and platform accept headers, blob stream per digest | `RegistryClient` | A non-success status raises an exception, which the run reports and the background loop retries |
-| Gatherers orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IAccountSource`, implemented by `OrchestratorClient` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
+| Docker Registry HTTP API v2 | Outbound | HTTPS: token request, manifest request with the tag and platform aOrchestratorClient`, wrapped by `CredentialApplyingImageRunnerlient` | A non-success status raises an exception, which the run reports and the background loop retries |
+| HoneyGain Orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IOrchestratorClient`, wrapped by `CredentialApplyingImageRunner` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
 | Extracted program | Outbound | A child process started with quoted account arguments and the documented environment variables | `NativeRuntimeExecutor` | A start-up failure is logged and retried after the interval |
 | Settings file | Inbound | A camelCase JSON document inside `appsettings.json` | `IConfiguration` | A missing or malformed file prevents start-up |
 | Activity log | Outbound | Line-oriented text | `IImageRuntimeLog` | Write failures are ignored so that logging never interrupts a run |
@@ -191,7 +195,7 @@ The collector emits one signal: the activity log. `ImageRuntimeLog` writes each 
 
 | Configuration Area | Source | Responsibility | Supersede or Secret Policy |
 |--------------------|--------|----------------|---------------------------|
-| Account assignment | `appsettings.json` | The device name, the orchestrator URL, and the orchestrator API key that determine the assigned account | Entered by the operator; the API key is never logged |
+| Account assignment | `appsettings.json` | The `orchestrator` device name, URL, and API key that determine the assigned account | Entered by the operator; the API key is never logged |
 | Registry endpoints | `appsettings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
 | Scheduling | `appsettings.json` | The retry interval | Entered by the operator |
 | Storage location | `appsettings.json` | The directory that holds the images and the logs | Empty stores them beside the executable |
@@ -199,7 +203,7 @@ The collector emits one signal: the activity log. `ImageRuntimeLog` writes each 
 
 ### Concurrency and Resource Use
 
-One program runs at a time. `BackgroundImageRunner` runs a single continuous loop that requests the device account, starts one image, observes it, and delays before the next iteration. The process output arrives on pool threads and is serialised by the logger. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer. Cancellation is observed by the network requests, the extraction, the retry delay, and the process observation.
+One program runs at a time. `CredentialApplyingImageRunner` requests the device account, then `BackgroundImageRunner` runs a single continuous loop that starts one image, observes it, and delays before the next iteration. The process output arrives on pool threads and is serialised by the logger. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer. Cancellation is observed by the network requests, the extraction, the retry delay, and the process observation.
 
 ## 🧭 Dependency Direction and Rules
 
@@ -223,7 +227,8 @@ The principal dependency rules are:
 | Dependency | Responsibility | Integration Boundary | Architectural Consequence |
 |------------|----------------|----------------------|---------------------------|
 | `HoneyGain.ImageRuntime` | Supplies shared registry, extraction, persistence, runtime, logging, and service orchestration | `LinuxCollectorRuntime` | Removes duplicated implementation from this repository |
-| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `LinuxCollectorRuntime` | Supplies the shared HTTP client; the registry and orchestrator clients depend on the abstraction, not on the package |
+| `HoneyGain.Orchestrator.Client` | Retrieves the account assigned to the device | `CredentialApplyingImageRunner` | Keeps orchestrator API contracts outside the image runtime package |
+| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `LinuxCollectorRuntime` | Supplies the shared HTTP client to the registry and orchestrator clients |
 | `NuciLog` | Provides the file logger and rotates its output | `LinuxCollectorRuntime` | Centralises structured logging and file retention |
 | `System.Formats.Tar` | Reads the layer archives | `ImageExtractor` | Avoids a third-party archive dependency |
 | Docker Registry HTTP API v2 | Supplies the manifests and the layers | `RegistryClient` | The protocol is implemented directly because no container runtime exists on the host |
@@ -243,7 +248,7 @@ The collector ships as a self-contained directory that the operator installs, an
 ## 🛡️ Compatibility Contracts
 
 | Contract | Owner | Invariant | Verification | Change Policy |
-|----------|-------|-----------|--------------|---------------|
+|----------|-------|-----------|--------------|----`orchestrator` and `imageRuntimeSettings` keys, with account, retry, storage, and registry setting
 | `appsettings.json` shape | `Program` | camelCase keys, with device name, orchestrator URL, orchestrator API key, retry interval, storage directory, and the registry keys | Binding and shipped-configuration tests | A rename requires a migration, because the shipped file is user data |
 | Container invocation | `RuntimePlanBuilder` | The account arguments match the published image, namely `tou-accept`, e-mail, password, and device | Unit tests that assert the exact argument order | A change follows a change in the published image |
 | Platform digest directory name | `ImageRuntimePaths` | `linux-architecture-digest` | Unit tests | A change invalidates the stored images, which are then re-downloaded |

@@ -13,8 +13,12 @@ using HoneyGain.ImageRuntime.Runtime;
 using HoneyGain.ImageRuntime.Service;
 using HoneyGain.ImageRuntime.Storage;
 
+using HoneyGain.Orchestrator.Client.Configuration;
+using HoneyGain.Orchestrator.Client.Service;
+
 using NuciLog;
 using NuciLog.Configuration;
+using NuciLog.Core;
 
 using NuciWeb.HTTP;
 
@@ -28,7 +32,9 @@ namespace HoneyGain.Collector.Linux
         private const int StartupWindowSeconds = 20;
 
         private readonly ImageRuntimeSettings settings;
+        private readonly OrchestratorSettings orchestratorSettings;
         private readonly IImageRuntimeLog log;
+        private readonly ILogger logger;
         private readonly HttpClient httpClient;
 
         /// <summary>
@@ -36,17 +42,21 @@ namespace HoneyGain.Collector.Linux
         /// </summary>
         /// <param name="baseDirectory">The directory that holds the application and settings.</param>
         /// <param name="settings">The effective image runtime settings.</param>
+        /// <param name="orchestratorSettings">The endpoint and device settings used to retrieve the account.</param>
         /// <param name="loggerSettings">The logger configuration loaded from appsettings.json.</param>
         public LinuxCollectorRuntime(
             string baseDirectory,
             ImageRuntimeSettings settings,
+            OrchestratorSettings orchestratorSettings,
             NuciLoggerSettings loggerSettings)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(orchestratorSettings);
             ArgumentNullException.ThrowIfNull(loggerSettings);
 
             this.settings = settings;
+            this.orchestratorSettings = orchestratorSettings;
             ImageRuntimePaths paths = new(baseDirectory, settings.StorageDirectory);
             paths.EnsureCreated();
 
@@ -65,9 +75,10 @@ namespace HoneyGain.Collector.Linux
             loggerSettings.IsFileOutputEnabled = true;
             loggerSettings.IsWriteFailureTolerated = true;
 
-            NuciLogger logger = new(loggerSettings);
-            logger.SetSourceContext<LinuxCollectorRuntime>();
-            log = new ImageRuntimeLog(logger);
+            NuciLogger loggerInstance = new(loggerSettings);
+            loggerInstance.SetSourceContext<LinuxCollectorRuntime>();
+            logger = loggerInstance;
+            log = new ImageRuntimeLog(loggerInstance);
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
@@ -94,9 +105,12 @@ namespace HoneyGain.Collector.Linux
                 paths,
                 platform,
                 TimeSpan.FromSeconds(StartupWindowSeconds));
-            IBackgroundImageRunner background = new BackgroundImageRunner(
+            IImageRunner credentialRunner = new CredentialApplyingImageRunner(
                 runner,
-                new OrchestratorClient(httpClient, log),
+                new OrchestratorClient(httpClient, logger),
+                orchestratorSettings);
+            IBackgroundImageRunner background = new BackgroundImageRunner(
+                credentialRunner,
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
 
