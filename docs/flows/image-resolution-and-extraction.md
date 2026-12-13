@@ -1,7 +1,6 @@
 # Image resolution and extraction
 
-1. `RegistryClient.RequestAccessTokenAsync` obtains an anonymous pull token.
-2. `RegistryClient.ResolveManifestAsync` selects the platform manifest that matches the host architecture.
-3. When the digest is new, `ImageCollector` requests each layer and `ImageExtractor` unpacks it into `images/linux-<architecture>-<digest>/rootfs` under the configured bounds.
-4. When the digest is unchanged, the existing extraction is reused and the download is skipped.
-5. The `current-image` pointer records the active image and superseded images are removed.
+1. `RegistryClient` obtains a pull token and resolves the platform manifest.
+2. `ImageRunner` downloads and extracts layers through `ImageExtractor` when the digest is new.
+3. `ImageRuntimePaths` stores the extracted root under `images/linux-<architecture>-<digest>/rootfs`.
+4. `LocalImageInventory` retains the active image and removes superseded versions.

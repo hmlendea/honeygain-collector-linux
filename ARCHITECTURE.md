@@ -1,6 +1,6 @@
 # HoneyGain Collector Linux Architecture
 
-This document describes the current architecture of HoneyGain Collector Linux, a Linux console application that downloads the latest `honeygain/honeygain` image from Docker Hub, extracts it into a private runtime root, and runs the extracted program directly. It covers the platform-independent core, the Linux host, and the boundary between them.
+This document describes the current architecture of HoneyGain Collector Linux, a Linux console application that downloads the latest `honeygain/honeygain` image from Docker Hub, extracts it into a private runtime root, and runs the extracted program directly. It covers the thin Linux host and its HoneyGain.ImageRuntime package boundary.
 
 ## 📑 Table of Contents
 
@@ -31,7 +31,7 @@ This document describes the current architecture of HoneyGain Collector Linux, a
 
 ## 🎯 Purpose
 
-HoneyGain Collector Linux runs the official HoneyGain program on a Linux host without Docker, without a container runtime, and without the official desktop application. Its responsibility is to resolve the latest image, to store it privately, to extract it, to start it with the account arguments that the container image documents, and to keep it running with a configurable retry. The document records the boundaries that keep the platform-independent core testable and the Linux host thin.
+HoneyGain Collector Linux runs the official HoneyGain program on a Linux host without Docker, without a container runtime, and without the official desktop application. Its responsibility is to resolve the latest image, to store it privately, to extract it, to start it with the account arguments that the container image documents, and to keep it running with a configurable retry. The document records the package boundary and the host composition responsibilities.
 
 ## 🌐 System Context
 
@@ -59,24 +59,24 @@ The principal external boundaries are:
 
 ## 🏗️ Architectural Style
 
-The repository implements a layered style with a strict port and adapter boundary. A platform-independent core holds the registry client, the extractor, the launch planning, the runtime contracts, and the logging, and the Linux host supplies the platform-specific adapters: the process launcher, the name-server source, the composition root, and the cancellation handling. The style keeps the core testable on a development machine without a running host process.
+The repository implements a thin-host composition style. The Linux host loads configuration, creates shared-runtime services, selects the host architecture, and handles process signals; HoneyGain.ImageRuntime owns image retrieval, extraction, persistence, runtime execution, logging, and retry orchestration.
 
 ```mermaid
 graph TB
     subgraph Linux["HoneyGainCollector (net10.0)"]
         PR[Program]
         RT[LinuxCollectorRuntime]
-        PL[SystemProcessLauncher]
-        AR[HostArchitecture]
+        PL[SystemProcessLauncher package]
+        AR[Architecture mapping]
     end
-    subgraph Core["HoneyGainCollector.Core (net10.0)"]
-        IG[ImageCollector]
-        BG[BackgroundCollector]
+    subgraph Core["HoneyGain.ImageRuntime (net10.0)"]
+        IG[ImageRunner]
+        BG[BackgroundImageRunner]
         RC[RegistryClient]
         EX[ImageExtractor]
-        PB[RuntimePlanBuilder]
+        PB[RuntimePlanBuilder (package)]
         PE[NativeRuntimeExecutor]
-        LG[CollectorLog]
+        LG[ImageRuntimeLog]
     end
     PR --> RT
     RT --> BG
@@ -90,9 +90,9 @@ graph TB
 ```
 
 The principal architecture boundaries are:
-- **Core:** Holds the collector logic and depends only on the BCL. It must not reference the Linux host.
-- **Host:** Holds the Linux adapters and depends on the core. It supplies the implementations of the core's interfaces at the composition root.
-- **Composition root:** `LinuxCollectorRuntime` wires the core services with the Linux adapters, so no core type resolves a host dependency.
+- **Shared package:** HoneyGain.ImageRuntime owns image-runtime behaviour and exposes the public composition contracts.
+- **Linux host:** HoneyGainCollector loads settings, creates platform services, maps the architecture, and handles cancellation.
+- **Composition root:** `LinuxCollectorRuntime` wires the shared package services and the Linux HTTP and signal facilities.
 
 ## 🔄 Runtime Process
 
@@ -104,8 +104,8 @@ flowchart TD
     Load --> Credentials{Credentials present?}
     Credentials -->|no| Stop[Exit with code 2]
     Credentials -->|yes| Runtime[Create LinuxCollectorRuntime]
-    Runtime --> Loop[BackgroundCollector.RunContinuouslyAsync]
-    Loop --> Gather[ImageCollector.RunAsync]
+    Runtime --> Loop[BackgroundImageRunner.RunContinuouslyAsync]
+    Loop --> Gather[ImageRunner.RunAsync]
     Gather --> Done{Running or failed?}
     Done -->|failed| Delay[Wait for the retry interval]
     Done -->|running| Observe[Wait for the program to exit]
@@ -115,29 +115,29 @@ flowchart TD
 
 The principal runtime sequence is:
 1. `Program.Main` binds `appsettings.json` beside the executable and refuses to start when the device name, the orchestrator URL, or the orchestrator API key is absent.
-2. `LinuxCollectorRuntime` composes the core services, resolves the host architecture, and enters `BackgroundCollector.RunContinuouslyAsync`.
+2. `LinuxCollectorRuntime` composes the package services, resolves the host architecture, and enters `BackgroundImageRunner.RunContinuouslyAsync`.
 3. Each iteration requests the account from the orchestrator, resolves the latest digest, extracts it when it is new, starts it, waits for exit, and then waits for the configured retry interval before the next iteration.
 
 ## 🧩 Components
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
-| `LinuxCollectorRuntime` | Composes the core services with the Linux adapters and exposes the continuous run | `ImageCollector`, `CollectorLog`, `CollectorPaths`, `HostArchitecture`, `NativeRuntimeExecutor` | Owned by the process for the duration of the run |
-| `BackgroundCollector` | Requests the device account and repeats the run with the retry interval | `IImageCollector`, `IAccountSource`, `ICollectorLog` | Created per run |
-| `ImageCollector` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `ICollectorPaths` | Created per run |
+| `LinuxCollectorRuntime` | Composes the package services with Linux configuration and HTTP facilities and exposes the continuous run | `ImageRunner`, `ImageRuntimeLog`, `ImageRuntimePaths`, `LinuxCollectorRuntime`, `NativeRuntimeExecutor` | Owned by the process for the duration of the run |
+| `BackgroundImageRunner` | Requests the device account and repeats the run with the retry interval | `IImageRunner`, `IAccountSource`, `IImageRuntimeLog` | Created per run |
+| `ImageRunner` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `IImageRuntimePaths` | Created per run |
 | `RegistryClient` | Speaks the Docker Registry HTTP API v2 | `HttpClient` | Created per run |
 | `ImageExtractor` | Unpacks a layer into the runtime root with bounds | `System.Formats.Tar` | Created per run |
-| `RuntimePlanBuilder` | Builds the account arguments and the native process request | `CollectorPaths` | Static |
-| `NativeRuntimeExecutor` | Starts the extracted entry point as a native Linux process | `IProcessLauncher`, `ICollectorLog`, `INameServerSource` | Created per run |
+| `RuntimePlanBuilder` | Builds the account arguments and the native process request | `ImageRuntimePaths` | Package-owned |
+| `NativeRuntimeExecutor` | Starts the extracted entry point as a native Linux process | `IProcessLauncher`, `IImageRuntimeLog`, `INameServerSource` | Created per run |
 | `NetworkInterfaceNameServerSource` | Reads the name servers of the active network | `NetworkInterface` | Created per run |
-| `CollectorLog` | Appends the activity log to a bounded file | File system | Created per run |
+| `ImageRuntimeLog` | Appends the activity log to a bounded file | File system | Created per run |
 | `SystemProcessLauncher` | Starts a child process with redirected output | `System.Diagnostics.Process` | Foreground |
-| `HostArchitecture` | Maps the process architecture to a registry architecture | `RuntimeInformation` | Static |
+| `LinuxCollectorRuntime` | Maps the process architecture to a registry architecture | `RuntimeInformation` | Host-owned composition step |
 | `Program` | Loads settings, handles cancellation, and maps exit codes | `IConfiguration`, `LinuxCollectorRuntime` | Entry point |
 
 ## 💾 Data Architecture
 
-The collector owns three artefacts: the settings file, the extracted images, and the activity log. The settings are the only personal data, and the images are keyed by the platform manifest digest so that an unchanged digest is reused.
+The collector and shared runtime own three artefacts: the settings file, the extracted images, and the activity log. The settings are the only personal data, and the images are keyed by the platform manifest digest so that an unchanged digest is reused.
 
 ```mermaid
 flowchart LR
@@ -145,7 +145,7 @@ flowchart LR
     Digest -->|names| Directory[images/linux-ARCH-DIGEST]
     Registry -->|layers| Extract[ImageExtractor]
     Extract -->|files| Root[images DIGEST rootfs]
-    Settings[appsettings.json] -->|arguments| Launch[RuntimePlanBuilder]
+    Settings[appsettings.json] -->|arguments| Launch[RuntimePlanBuilder (package)]
     Root --> Launch
     Launch -->|child process| Program[Extracted program]
     Program -->|output| Log[logs/honeygain-collector-linux.log]
@@ -154,10 +154,10 @@ flowchart LR
 
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
-| `CollectorSettings` | `Program` | The `collectorSettings` section of `appsettings.json` beside the executable | Bound at start-up; the operator owns the file |
-| Extracted image | `HoneyGainCollector.Core/Storage` | Decompressed file tree under `images/linux-ARCH-DIGEST/rootfs` | Created once per digest and reused while the digest is unchanged |
-| Current image pointer | `ImageCollector` | A text file that holds the active image directory | Overwritten after each successful start |
-| Activity log | `CollectorLog` | An append-only `logs/honeygain-collector-linux.log`, rotated by NuciLog | Appended per line; a failed append is ignored |
+| `ImageRuntimeSettings` | `Program` | The `imageRuntimeSettings` section of `appsettings.json` beside the executable | Bound at start-up; the operator owns the file |
+| Extracted image | `HoneyGain.ImageRuntime.Storage` | Decompressed file tree under `images/linux-ARCH-DIGEST/rootfs` | Created once per digest and reused while the digest is unchanged |
+| Current image pointer | `ImageRunner` | A text file that holds the active image directory | Overwritten after each successful start |
+| Activity log | `ImageRuntimeLog` | An append-only `logs/honeygain-collector-linux.log`, rotated by NuciLog | Appended per line; a failed append is ignored |
 
 ## 🔌 Interfaces and Integrations
 
@@ -167,10 +167,10 @@ flowchart LR
 | Gatherers orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IAccountSource`, implemented by `OrchestratorClient` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
 | Extracted program | Outbound | A child process started with quoted account arguments and the documented environment variables | `NativeRuntimeExecutor` | A start-up failure is logged and retried after the interval |
 | Settings file | Inbound | A camelCase JSON document inside `appsettings.json` | `IConfiguration` | A missing or malformed file prevents start-up |
-| Activity log | Outbound | Line-oriented text | `ICollectorLog` | Write failures are ignored so that logging never interrupts a run |
+| Activity log | Outbound | Line-oriented text | `IImageRuntimeLog` | Write failures are ignored so that logging never interrupts a run |
 | Image extraction | Inbound | A layer stream plus its declared size | `IImageExtractor` | A bound violation aborts the extraction and leaves the previous image intact |
 | Name-server discovery | Inbound | `INameServerSource`: the address of every accessible resolver | `INameServerSource` | When no resolver is found, public resolvers are recorded |
-| Directory layout | Inbound | `ICollectorPaths`: the image, log, and pointer locations | `ICollectorPaths` | A missing directory is created on demand |
+| Directory layout | Inbound | `IImageRuntimePaths`: the image, log, and pointer locations | `IImageRuntimePaths` | A missing directory is created on demand |
 | Local image inventory | Inbound | `ILocalImageInventory`: the listing, resolution, retention, and removal of stored images | `ILocalImageInventory` | A failed removal reports without interrupting the run |
 
 ## 🧵 Cross-Cutting Concerns
@@ -185,7 +185,7 @@ Failures originate in the network, in the orchestrator, in the archive, in the p
 
 ### Observability
 
-The collector emits one signal: the activity log. `CollectorLog` writes each line through NuciLog to the configured file, which creates its parent directory and rotates retained files. Each record includes the collector operation and operation status. NuciLog writes formatted records to standard output, while raw program output is forwarded separately. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the orchestrator API key.
+The collector emits one signal: the activity log. `ImageRuntimeLog` writes each line through NuciLog to the configured file, which creates its parent directory and rotates retained files. Each record includes the collector operation and operation status. NuciLog writes formatted records to standard output, while raw program output is forwarded separately. The log records the resolved digest, the per-layer progress, the extracted size, the selected execution mode, and the output of the program. It never records the orchestrator API key.
 
 ### Configuration
 
@@ -199,33 +199,32 @@ The collector emits one signal: the activity log. `CollectorLog` writes each lin
 
 ### Concurrency and Resource Use
 
-One program runs at a time. `BackgroundCollector` runs a single continuous loop that requests the device account, starts one image, observes it, and delays before the next iteration. The process output arrives on pool threads and is serialised by the logger. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer. Cancellation is observed by the network requests, the extraction, the retry delay, and the process observation.
+One program runs at a time. `BackgroundImageRunner` runs a single continuous loop that requests the device account, starts one image, observes it, and delays before the next iteration. The process output arrives on pool threads and is serialised by the logger. The extractor runs on a pool thread because the tar reader is synchronous. The download stream is held open only for the duration of one layer. Cancellation is observed by the network requests, the extraction, the retry delay, and the process observation.
 
 ## 🧭 Dependency Direction and Rules
 
-The core is the stable centre, and the host depends on it. Interfaces declare what the core needs, and the host supplies the implementations at the composition root.
+HoneyGain.ImageRuntime is the stable runtime boundary. The host depends on its public contracts and concrete services, and `LinuxCollectorRuntime` composes them.
 
 ```mermaid
 graph LR
-    Host[HoneyGainCollector] --> Core[HoneyGainCollector.Core]
-    Host --> CoreInterfaces[Core interfaces]
-    CoreInterfaces -.implemented by.-> Host
-    Core --> BCL[.NET Base Class Library]
+    Host[HoneyGainCollector] --> Runtime[HoneyGain.ImageRuntime]
+    Host --> Contracts[Package contracts]
+    Contracts -.composed by.-> Host
+    Runtime --> BCL[.NET Base Class Library]
 ```
 
 The principal dependency rules are:
-- `HoneyGainCollector.Core` must not reference `HoneyGainCollector` or any host-specific API.
-- `HoneyGainCollector` may reference `HoneyGainCollector.Core` and the BCL.
-- A core service receives its host dependency only through a constructor interface, never by resolving a host type.
+- `HoneyGainCollector` may reference `HoneyGain.ImageRuntime` and the BCL.
+- The host composes the package through its public APIs and owns no duplicate registry, extraction, persistence, runtime, or retry implementation.
 - HTTPS is used for every network boundary, and no secret value is written to the activity log.
 
 ## 📦 External Dependencies
 
 | Dependency | Responsibility | Integration Boundary | Architectural Consequence |
 |------------|----------------|----------------------|---------------------------|
-| `NuciAPI.Client` | Sends typed orchestrator requests and receives typed responses | `OrchestratorClient` | Keeps API request metadata and bearer authentication consistent |
+| `HoneyGain.ImageRuntime` | Supplies shared registry, extraction, persistence, runtime, logging, and service orchestration | `LinuxCollectorRuntime` | Removes duplicated implementation from this repository |
 | `NuciWeb.HTTP` | Creates the configured `HttpClient` | `LinuxCollectorRuntime` | Supplies the shared HTTP client; the registry and orchestrator clients depend on the abstraction, not on the package |
-| `NuciLog` | Provides the file logger and rotates its output | `LinuxCollectorRuntime`, integration tests | Centralises structured logging and file retention |
+| `NuciLog` | Provides the file logger and rotates its output | `LinuxCollectorRuntime` | Centralises structured logging and file retention |
 | `System.Formats.Tar` | Reads the layer archives | `ImageExtractor` | Avoids a third-party archive dependency |
 | Docker Registry HTTP API v2 | Supplies the manifests and the layers | `RegistryClient` | The protocol is implemented directly because no container runtime exists on the host |
 
@@ -247,12 +246,12 @@ The collector ships as a self-contained directory that the operator installs, an
 |----------|-------|-----------|--------------|---------------|
 | `appsettings.json` shape | `Program` | camelCase keys, with device name, orchestrator URL, orchestrator API key, retry interval, storage directory, and the registry keys | Binding and shipped-configuration tests | A rename requires a migration, because the shipped file is user data |
 | Container invocation | `RuntimePlanBuilder` | The account arguments match the published image, namely `tou-accept`, e-mail, password, and device | Unit tests that assert the exact argument order | A change follows a change in the published image |
-| Platform digest directory name | `CollectorPaths` | `linux-architecture-digest` | Unit tests | A change invalidates the stored images, which are then re-downloaded |
-| Supported architectures | `RuntimePlatform` and `HostArchitecture` | `arm`, `arm64`, and `amd64` mappings | Unit tests and the release runtime identifiers | A change must follow the image and the release helper |
+| Platform digest directory name | `ImageRuntimePaths` | `linux-architecture-digest` | Unit tests | A change invalidates the stored images, which are then re-downloaded |
+| Supported architectures | `RuntimePlatform` and `LinuxCollectorRuntime` | `arm`, `arm64`, and `amd64` mappings | Unit tests and the release runtime identifiers | A change must follow the image and the release helper |
 
 ## ✅ Testing and Verification
 
-`HoneyGainCollector.Core.UnitTests` verifies the platform-independent core: the settings round trip, the registry addressing, the manifest parsing, the extraction bounds and traversal rejection, the platform mapping, the launch plan, and the account arguments. `HoneyGainCollector.Core.IntegrationTests` verifies persistence, registry access over a deterministic handler, layer extraction, runtime planning and execution, logging, retries, and the complete pipeline. `HoneyGainCollector.ArchitectureTests` enforces the dependency direction, the source conventions, and the project configuration. The native process behaviour, signal handling, and DNS discovery are additionally verified on a real Linux host.
+The repository contains no bespoke test projects. HoneyGain.ImageRuntime supplies package-level verification; the host build and Linux smoke checks verify composition and signal handling.
 
 Execute the principal automated verification with:
 
@@ -275,23 +274,20 @@ dotnet test HoneyGainCollector.slnx -c Release
 2. Select the implementation in `LinuxCollectorRuntime`, which is the composition root.
 3. Add unit tests that preserve the launch-plan contract.
 
-A new executor must keep the launch plan contract: it receives a `RuntimeLaunchPlan` and returns an `IRuntimeExecution` that reports the output and the exit code.
+A new executor must keep the package launch-plan contract: it receives a `RuntimeLaunchPlan` and returns an `IRuntimeExecution` that reports output and the exit code.
 
 ### Configuration Provider
 
 1. Add provider configuration to the `ConfigurationBuilder` in `Program.Main`.
-2. Keep the `collectorSettings` section contract stable, because the operator owns the file.
+2. Keep the `imageRuntimeSettings` section contract stable, because the operator owns the file.
 3. Add or update the shipped `appsettings.json` so that every recognised key is documented.
 
 ## 🗺️ Source Map
 
 | Area | Path |
 |------|------|
-| Collector core | `HoneyGainCollector.Core` |
+| Shared runtime | `HoneyGain.ImageRuntime` |
 | Linux host | `HoneyGainCollector` |
-| Unit tests | `HoneyGainCollector.Core.UnitTests` |
-| Integration tests | `HoneyGainCollector.Core.IntegrationTests` |
-| Architecture tests | `HoneyGainCollector.ArchitectureTests` |
 | Continuous integration | `.github/workflows` |
 
 ## 📚 Related Documentation

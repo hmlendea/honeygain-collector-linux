@@ -4,31 +4,25 @@ This document complements the root [architecture document](../ARCHITECTURE.md) w
 
 ## Boundary
 
-`HoneyGainCollector.Core` depends on the base class library and declares interfaces for registry access, extraction, process launching, runtime execution, and logging. `HoneyGainCollector` supplies the Linux implementations, binds the configuration, and composes the graph in `HoneyGainCollector.LinuxCollectorRuntime`.
+`HoneyGainCollector` is a thin Linux host. `HoneyGain.ImageRuntime` owns registry access, extraction, persistence, process execution, logging, account retrieval, and retry orchestration.
 
 ```text
 Program and LinuxCollectorRuntime
         |
         v
-BackgroundCollector -> ImageCollector -> RegistryClient
-                         |              |
-                         v              v
-                   ImageExtractor   Docker Registry
-                         |
-                         v
-                   NativeRuntimeExecutor -> SystemProcessLauncher
+HoneyGain.ImageRuntime
+        |
+        +-- Docker Registry
+        +-- Gatherers orchestrator
+        +-- Extracted HoneyGain process
 ```
 
 ## Composition
 
-`LinuxCollectorRuntime` creates the HTTP client, `RegistryClient`, `ImageExtractor`, `NativeRuntimeExecutor`, `ImageCollector`, and `BackgroundCollector`. The process owns the runtime until cancellation or an unrecoverable exception.
+`LinuxCollectorRuntime` creates the HTTP client, package registry client, extractor, native executor, image runner, and background runner. The process owns the runtime until cancellation or an unrecoverable exception.
 
 ## Ownership
 
 - `Program` owns settings loading, cancellation, and exit codes.
-- The core owns image, account, and process semantics, but not host APIs.
-- `BackgroundCollector` serialises the continuous loop within one process.
-
-## Extension points
-
-Implement `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `IProcessLauncher`, or `INameServerSource` at a composition boundary. Preserve the contracts in [invariants](./invariants.md) and add unit or integration coverage before changing the host.
+- `LinuxCollectorRuntime` owns package composition and Linux architecture mapping.
+- `HoneyGain.ImageRuntime` owns image, account, process, persistence, and retry semantics.

@@ -76,16 +76,13 @@ dotnet restore HoneyGainCollector.slnx
 ### Code Style
 
 Follow the project's coding standards:
-- Every type lives in a file named after it, every public member carries XML documentation, and the platform-independent logic stays in `HoneyGainCollector.Core` while the Linux-specific code stays in `HoneyGainCollector`.
+- Every type lives in a file named after it, every public member carries XML documentation, and the Linux host delegates image-runtime behaviour to `HoneyGain.ImageRuntime`.
 
 ### Testing
 
 ```bash
-# Run all tests
-dotnet test HoneyGainCollector.slnx -c Release
-
-# Run specific test suite
-dotnet test HoneyGainCollector.Core.UnitTests/HoneyGainCollector.Core.UnitTests.csproj --filter FullyQualifiedName~Runtime
+# Build the application
+dotnet build HoneyGainCollector.slnx -c Release
 ```
 
 ### Documentation

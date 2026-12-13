@@ -1,3 +1,3 @@
 # Registry and storage
 
-`HoneyGainCollector.Core/Registry` owns the Docker Registry API v2 client and the address factory. `HoneyGainCollector.Core/Storage` owns the bounded layer extraction, the directory layout, and the local image inventory.
+`HoneyGain.ImageRuntime.Registry` owns Docker Registry API v2 access. `HoneyGain.ImageRuntime.Storage` owns bounded layer extraction, image directories, the active-image pointer, and image retention.

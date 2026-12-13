@@ -1,3 +1,3 @@
-# Core services
+# Runtime services
 
-`HoneyGainCollector.Core/Service` owns `ImageCollector`, which resolves, extracts, and starts one image, and `BackgroundCollector`, which repeats the run and applies the retry interval. Both depend only on core interfaces and the base class library.
+`HoneyGain.ImageRuntime.Service` owns `ImageRunner`, which resolves, extracts, and starts one image, and `BackgroundImageRunner`, which retrieves the account and repeats the run with the retry interval.

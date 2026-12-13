@@ -2,16 +2,12 @@
 
 ## Configure
 
-Edit `appsettings.json` beside the executable and set the `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` values under the `collectorSettings` section.
+Set `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` under `imageRuntimeSettings` in `appsettings.json`.
 
 ## Run
 
-Run the executable. The collector resolves the latest image, extracts it when the digest changed, and supervises the extracted program until `Ctrl+C`.
-
-## Observe
-
-Read the configured log file or standard output to follow the resolution, the download, the extracted size, the program output, the exit codes, and the retries. Each record includes its operation and operation status.
+Run the executable. It resolves the image, extracts a changed digest, and supervises the extracted program until `Ctrl+C`.
 
 ## Maintain
 
-Delete the `images/` directory to force a fresh download, or delete the whole collector directory to remove every local artefact.
+Delete `images/` to force a fresh download, or delete the storage directory to remove local artefacts.

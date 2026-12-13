@@ -1,3 +1,3 @@
 # Linux host
 
-`HoneyGainCollector` owns the entry point, the configuration binding, the composition root, the process launcher, the architecture mapping, and the name-server discovery. It supplies the implementations of the core interfaces at the composition root and handles process cancellation.
+`HoneyGainCollector` owns the entry point, configuration binding, HTTP client creation, package composition, architecture mapping, and process cancellation. It does not duplicate image-runtime behaviour.
