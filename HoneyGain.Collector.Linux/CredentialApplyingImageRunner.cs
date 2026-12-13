@@ -13,7 +13,7 @@ namespace HoneyGain.Collector.Linux
     /// <summary>
     /// Assigns the orchestrator account to the settings before every image run.
     /// </summary>
-    internal sealed class CredentialApplyingImageRunner : IImageRunner
+    internal sealed class CredentialApplyingImageRunner : ICredentialApplyingImageRunner
     {
         private readonly IImageRunner runner;
         private readonly IOrchestratorClient orchestratorClient;

@@ -4,8 +4,9 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
-using HoneyGain.ImageRuntime.Configuration;
-using HoneyGain.ImageRuntime.Service;
+using HoneyGain.ImageRuntime.Logging;
+using HoneyGain.Orchestrator.Client.Configuration;
+using HoneyGain.Orchestrator.Client.Service;
 
 using NUnit.Framework;
 
@@ -20,7 +21,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
             RecordingHttpHandler handler = new(
                 HttpStatusCode.OK,
                 "{\"email\":\"testy@example.com\",\"password\":\"example-password\"}");
-            OrchestratorClient client = new(new HttpClient(handler), new FakeImageRuntimeLog());
+            OrchestratorClient client = new(new HttpClient(handler));
 
             AccountCredentials account = await client.GetAccountAsync(BuildSettings(), CancellationToken.None);
 
@@ -40,8 +41,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
             HttpStatusCode statusCode)
         {
             OrchestratorClient client = new(
-                new HttpClient(new RecordingHttpHandler(statusCode, "{}")),
-                new FakeImageRuntimeLog());
+                new HttpClient(new RecordingHttpHandler(statusCode, "{}")));
 
             Assert.That(
                 async () => await client.GetAccountAsync(BuildSettings(), CancellationToken.None),
@@ -52,20 +52,19 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
         public void GivenAnEmptyAccountResponse_WhenTheAccountIsRequested_ThenTheAccountIsRejected()
         {
             OrchestratorClient client = new(
-                new HttpClient(new RecordingHttpHandler(HttpStatusCode.OK, "{}")),
-                new FakeImageRuntimeLog());
+                new HttpClient(new RecordingHttpHandler(HttpStatusCode.OK, "{}")));
 
             Assert.That(
                 async () => await client.GetAccountAsync(BuildSettings(), CancellationToken.None),
                 Throws.TypeOf<InvalidOperationException>());
         }
 
-        private static ImageRuntimeSettings BuildSettings()
+        private static OrchestratorSettings BuildSettings()
             => new()
             {
                 DeviceName = "Angetenar",
-                OrchestratorApiKey = "example-api-key",
-                OrchestratorUrl = "https://example.com",
+                ApiKey = "example-api-key",
+                Url = "https://example.com",
             };
     }
 }

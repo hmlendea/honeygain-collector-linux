@@ -52,7 +52,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
                 Password = "example-password",
             };
 
-            RuntimePlanBuilder.ApplyCredentials(plan, settings);
+            RuntimePlanBuilder.ApplyCredentials(plan, settings.EmailAddress, settings.Password, settings.DeviceName);
 
             Assert.Multiple(() =>
             {

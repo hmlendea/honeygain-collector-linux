@@ -76,15 +76,13 @@ namespace HoneyGain.Collector.Linux.UnitTests
         {
             ImageRuntimeSettings settings = new();
 
-            Assert.That(settings.HasCredentials, Is.False);
+            Assert.That(() => settings.Validate(), Throws.TypeOf<ArgumentException>());
 
             settings.DeviceName = "Angetenar";
-            settings.OrchestratorUrl = "https://example.com";
-            settings.OrchestratorApiKey = "example-api-key";
             settings.EmailAddress = "testy@example.com";
             settings.Password = "example-password";
 
-            Assert.That(settings.HasCredentials, Is.True);
+            Assert.That(() => settings.Validate(), Throws.Nothing);
         }
 
         [Test]
@@ -102,7 +100,7 @@ namespace HoneyGain.Collector.Linux.UnitTests
                 Password = "example-password",
             };
 
-            RuntimePlanBuilder.ApplyCredentials(plan, settings);
+            RuntimePlanBuilder.ApplyCredentials(plan, settings.EmailAddress, settings.Password, settings.DeviceName);
 
             Assert.Multiple(() =>
             {

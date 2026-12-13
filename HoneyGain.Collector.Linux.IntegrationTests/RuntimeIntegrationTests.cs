@@ -134,11 +134,9 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
         public async Task GivenCancellation_WhenTheBackgroundRunnerIsRunning_ThenItStopsCleanly()
         {
             FakeImageRunner runner = new();
-            FakeAccountSource accountSource = new();
             using CancellationTokenSource cancellation = new();
             Task run = new BackgroundImageRunner(
                 runner,
-                accountSource,
                 new FakeImageRuntimeLog(),
                 TimeSpan.FromHours(1))
                 .RunContinuouslyAsync(BuildSettings(), cancellation.Token);
@@ -147,11 +145,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
             cancellation.Cancel();
             await run;
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(runner.Calls, Is.EqualTo(1));
-                Assert.That(accountSource.Calls, Is.EqualTo(1));
-            });
+            Assert.That(runner.Calls, Is.EqualTo(1));
         }
 
         private static ImageRuntimeSettings BuildSettings()
@@ -163,8 +157,6 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
                 ImageTag = "latest",
                 MaximumArchiveEntries = 8,
                 MaximumExtractedBytes = 1024,
-                OrchestratorApiKey = "example-api-key",
-                OrchestratorUrl = "https://example.com",
                 Password = "example-password",
             };
 

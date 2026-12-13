@@ -24,14 +24,14 @@ namespace HoneyGain.Collector.Linux.UnitTests
                 Password = "example-password",
             };
 
-            RuntimePlanBuilder.ApplyCredentials(plan, settings);
+            RuntimePlanBuilder.ApplyCredentials(plan, settings.EmailAddress, settings.Password, settings.DeviceName);
 
             Assert.Multiple(() =>
             {
                 Assert.That(plan.Arguments, Is.EqualTo(new[] { "-tou-accept", "-email", "testy@example.com", "-pass", "example-password", "-device", "Angetenar" }));
-                Assert.That(plan.EnvironmentVariables[ImageRuntimeEnvironmentVariables.Email], Is.EqualTo("testy@example.com"));
-                Assert.That(plan.EnvironmentVariables[ImageRuntimeEnvironmentVariables.Password], Is.EqualTo("example-password"));
-                Assert.That(plan.EnvironmentVariables[ImageRuntimeEnvironmentVariables.DeviceName], Is.EqualTo("Angetenar"));
+                Assert.That(plan.EnvironmentVariables["EMAIL"], Is.EqualTo("testy@example.com"));
+                Assert.That(plan.EnvironmentVariables["PASSWORD"], Is.EqualTo("example-password"));
+                Assert.That(plan.EnvironmentVariables["DEVICE_NAME"], Is.EqualTo("Angetenar"));
             });
         }
 
@@ -46,8 +46,8 @@ namespace HoneyGain.Collector.Linux.UnitTests
                 Password = "example-password",
             };
 
-            RuntimePlanBuilder.ApplyCredentials(plan, settings);
-            RuntimePlanBuilder.ApplyCredentials(plan, settings);
+            RuntimePlanBuilder.ApplyCredentials(plan, settings.EmailAddress, settings.Password, settings.DeviceName);
+            RuntimePlanBuilder.ApplyCredentials(plan, settings.EmailAddress, settings.Password, settings.DeviceName);
 
             Assert.That(plan.Arguments, Has.Count.EqualTo(14));
         }

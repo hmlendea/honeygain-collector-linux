@@ -22,7 +22,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
 
             Assert.Multiple(() =>
             {
-                Assert.That(settings.HasCredentials, Is.True);
+                Assert.That(() => settings.Validate(), Throws.Nothing);
                 Assert.That(settings.DeviceName, Is.EqualTo("Angetenar"));
                 Assert.That(settings.ImageRepository, Is.EqualTo("honeygain/honeygain"));
                 Assert.That(settings.ImageTag, Is.EqualTo("latest"));
@@ -38,7 +38,7 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
             ImageRuntimeSettings settings = BuildSettings();
             settings.DeviceName = deviceName;
 
-            Assert.That(settings.HasCredentials, Is.EqualTo(expected));
+            Assert.That(() => settings.Validate(), expected ? Throws.Nothing : Throws.TypeOf<ArgumentException>());
         }
 
         [Test]
@@ -110,8 +110,6 @@ namespace HoneyGain.Collector.Linux.IntegrationTests
                 DeviceName = "Angetenar",
                 EmailAddress = "testy@example.com",
                 Password = "example-password",
-                OrchestratorApiKey = "example-api-key",
-                OrchestratorUrl = "https://example.com",
                 ImageRepository = "honeygain/honeygain",
                 ImageTag = "latest",
                 MaximumArchiveEntries = 8,

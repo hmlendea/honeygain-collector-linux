@@ -67,8 +67,6 @@ namespace HoneyGain.Collector.Linux.UnitTests
                 DeviceName = "Angetenar",
                 EmailAddress = "testy@example.com",
                 Password = "example-password",
-                OrchestratorApiKey = "example-api-key",
-                OrchestratorUrl = "https://example.com",
                 RetryIntervalMinutes = 4,
             };
 

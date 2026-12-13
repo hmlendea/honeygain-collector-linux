@@ -16,6 +16,7 @@ namespace HoneyGain.Collector.Linux.ArchitectureTests
             HashSet<string> allowedPrefixes = new(StringComparer.Ordinal)
             {
                 "HoneyGain.ImageRuntime",
+                "HoneyGain.Orchestrator.Client",
                 "Microsoft.Extensions",
                 "NuciLog",
                 "NuciWeb",

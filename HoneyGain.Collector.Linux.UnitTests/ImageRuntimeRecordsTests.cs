@@ -4,6 +4,8 @@ using HoneyGain.ImageRuntime.Registry;
 using HoneyGain.ImageRuntime.Service;
 using HoneyGain.ImageRuntime.Storage;
 
+using HoneyGain.Orchestrator.Client.Service;
+
 using NUnit.Framework;
 
 namespace HoneyGain.Collector.Linux.UnitTests

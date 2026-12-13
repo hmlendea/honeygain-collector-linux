@@ -3,6 +3,8 @@ using System;
 using HoneyGain.ImageRuntime.Configuration;
 using HoneyGain.ImageRuntime.Logging;
 using HoneyGain.ImageRuntime.Processes;
+
+using HoneyGain.Orchestrator.Client.Configuration;
 using HoneyGain.ImageRuntime.Runtime;
 
 using NUnit.Framework;
@@ -37,25 +39,19 @@ namespace HoneyGain.Collector.Linux.UnitTests
         [Test]
         public static void GivenMissingDeviceName_WhenSettingsAreValidated_ThenValidationFails()
         {
-            ImageRuntimeSettings settings = new()
-            {
-                OrchestratorUrl = "https://example.com",
-                OrchestratorApiKey = "example-api-key",
-            };
+            OrchestratorSettings settings = new();
 
-            Assert.That(
-                () => settings.Validate(),
-                Throws.TypeOf<ArgumentException>());
+            Assert.That(() => settings.Validate(), Throws.TypeOf<ArgumentException>());
         }
 
         [Test]
         public static void GivenCompleteSettings_WhenSettingsAreValidated_ThenValidationSucceeds()
         {
-            ImageRuntimeSettings settings = new()
+            OrchestratorSettings settings = new()
             {
                 DeviceName = "Angetenar",
-                OrchestratorUrl = "https://example.com",
-                OrchestratorApiKey = "example-api-key",
+                Url = "https://example.com",
+                ApiKey = "example-api-key",
             };
 
             Assert.That(() => settings.Validate(), Throws.Nothing);
@@ -64,14 +60,7 @@ namespace HoneyGain.Collector.Linux.UnitTests
         [Test]
         public static void GivenRuntimeConstants_WhenInspected_ThenPublishedNamesAreStable()
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(ImageRuntimeEnvironmentVariables.Email, Is.EqualTo("EMAIL"));
-                Assert.That(ImageRuntimeEnvironmentVariables.Password, Is.EqualTo("PASSWORD"));
-                Assert.That(ImageRuntimeEnvironmentVariables.DeviceName, Is.EqualTo("DEVICE_NAME"));
-                Assert.That(RuntimeEnvironmentVariables.LibraryPath, Is.EqualTo("LD_LIBRARY_PATH"));
-                Assert.That(RuntimePlanBuilder.Entrypoint, Is.EqualTo("app/honeygain"));
-            });
+            Assert.That(RuntimeEnvironmentVariables.LibraryPath, Is.EqualTo("LD_LIBRARY_PATH"));
         }
 
         [Test]
