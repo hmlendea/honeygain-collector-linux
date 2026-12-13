@@ -42,6 +42,20 @@ namespace HoneyGain.Collector.Linux.ArchitectureTests
         }
 
         [Test]
+        public void GivenTheIntegrationProject_WhenInspected_ThenItIsAnExcludedNonPackableTestProject()
+        {
+            XDocument project = LoadProject("HoneyGain.Collector.Linux.IntegrationTests");
+            Dictionary<string, string> properties = ReadProperties(project);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(properties["IsTestProject"], Is.EqualTo("true"));
+                Assert.That(properties["ExcludeFromCodeCoverage"], Is.EqualTo("true"));
+                Assert.That(properties["IsPackable"], Is.EqualTo("false"));
+            });
+        }
+
+        [Test]
         public void GivenTheProductionProject_WhenInspected_ThenPackageReferencesAreAlphabetical()
         {
             XDocument project = LoadProject("HoneyGain.Collector.Linux");
