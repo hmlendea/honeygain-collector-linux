@@ -108,7 +108,7 @@ The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
 | Account | `deviceName` | `string` | — | Yes | The device name that the orchestrator assigns to this host. |
-| Account | `orchestratorUrl` | `string` | — | Yes | The absolute HTTPS address of the gatherers orchestrator. |
+| Account | `orchestratorUrl` | `string` | — | Yes | The absolute HTTPS address of the HoneyGain Orchestrator. |
 | Account | `orchestratorApiKey` | `string` | — | Yes | The bearer key that authorises the account request. |
 | Behaviour | `retryIntervalMinutes` | `int` | `10` | No | The interval between a failure or an exit and the next run. |
 | Storage | `storageDirectory` | `string` | — | No | The directory that holds the images and the logs; empty stores them beside the executable. |

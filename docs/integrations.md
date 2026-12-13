@@ -3,7 +3,7 @@
 | Integration | Direction | Purpose | Required |
 |---|---|---|---|
 | Docker Registry HTTP API v2 | Outbound | Anonymous token, manifest resolution, and layer downloads. | Yes |
-| HoneyGain gatherers orchestrator | Outbound | Assigns account credentials to the configured device name. | Yes |
+| HoneyGain Orchestrator | Outbound | Assigns account credentials to the configured device name. | Yes |
 | HoneyGain program in the image | Child process | Runs the gathered account workload. | Yes |
 | Host networking | Local platform | DNS resolution and HTTPS egress. | Yes |
 

@@ -13,7 +13,7 @@ Program and LinuxCollectorRuntime
 HoneyGain.ImageRuntime
         |
         +-- Docker Registry
-        +-- Gatherers orchestrator
+        +-- HoneyGain Orchestrator
         +-- Extracted HoneyGain process
 ```
 

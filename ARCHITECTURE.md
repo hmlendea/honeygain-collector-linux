@@ -35,13 +35,13 @@ HoneyGain Collector Linux runs the official HoneyGain program on a Linux host wi
 
 ## 🌐 System Context
 
-The collector is one process on the host. It exchanges data with the Docker registry and the gatherers orchestrator over HTTPS, it starts the extracted program as a child process, and it binds its configuration from `appsettings.json` beside its executable. The image publisher is upstream of the registry and controls the image contents.
+The collector is one process on the host. It exchanges data with the Docker registry and the HoneyGain Orchestrator over HTTPS, it starts the extracted program as a child process, and it binds its configuration from `appsettings.json` beside its executable. The image publisher is upstream of the registry and controls the image contents.
 
 ```mermaid
 graph LR
     Operator[Host operator] -->|configures and runs| Collector[HoneyGain Collector Linux]
     Collector -->|anonymous pull token, manifest, layers| Registry[Docker registry]
-    Collector -->|device account assignment| Orchestrator[Gatherers orchestrator]
+    Collector -->|device account assignment| Orchestrator[HoneyGain Orchestrator]
     Collector -->|starts with account arguments| Program[Extracted honeygain program]
     Program -->|account traffic| HoneyGain[HoneyGain service]
     Collector -->|reads| Settings[(appsettings.json)]
@@ -52,7 +52,7 @@ graph LR
 
 The principal external boundaries are:
 - **Docker registry:** The collector requests an anonymous pull token, resolves the platform manifest, and downloads the layers. The registry is owned by the image distributor.
-- **Gatherers orchestrator:** The collector requests the account credentials that are assigned to the configured device name, using a bearer API key. The orchestrator is owned by the project maintainer.
+- **HoneyGain Orchestrator:** The collector requests the account credentials that are assigned to the configured device name, using a bearer API key. The orchestrator is owned by the project maintainer.
 - **Extracted program:** The collector starts the program from the extracted file system and forwards its output. The program is owned by its publisher, not by this repository.
 - **HoneyGain service:** The extracted program contacts HoneyGain with the account credentials. The collector forwards that traffic but does not inspect it.
 - **Host operator:** The operator enters the configuration and controls the host storage.
@@ -164,7 +164,7 @@ flowchart LR
 | Interface or Integration | Direction | Contract | Owner | Failure Semantics |
 |--------------------------|-----------|----------|-------|-------------------|
 | Docker Registry HTTP API v2 | Outbound | HTTPS: token request, manifest request with the tag and platform accept headers, blob stream per digest | `RegistryClient` | A non-success status raises an exception, which the run reports and the background loop retries |
-| Gatherers orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IAccountSource`, implemented by `OrchestratorClient` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
+| HoneyGain Orchestrator | Outbound | HTTPS: device lookup with a bearer API key and a client identifier | `IAccountSource`, implemented by `OrchestratorClient` | A missing or invalid account raises an exception, which the loop logs and retries after the interval |
 | Extracted program | Outbound | A child process started with quoted account arguments and the documented environment variables | `NativeRuntimeExecutor` | A start-up failure is logged and retried after the interval |
 | Settings file | Inbound | A camelCase JSON document inside `appsettings.json` | `IConfiguration` | A missing or malformed file prevents start-up |
 | Activity log | Outbound | Line-oriented text | `IImageRuntimeLog` | Write failures are ignored so that logging never interrupts a run |
