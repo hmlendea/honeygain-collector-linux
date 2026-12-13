@@ -14,9 +14,9 @@ The orchestrator supplies the HoneyGain credentials for each run, so the account
 Install the .NET 10 SDK, then run:
 
 ```bash
-dotnet restore HoneyGainCollector.slnx
-dotnet build HoneyGainCollector.slnx -c Release
-dotnet test HoneyGainCollector.slnx -c Release
+dotnet restore HoneyGain.Collector.Linux.slnx
+dotnet build HoneyGain.Collector.Linux.slnx -c Release
+dotnet test HoneyGain.Collector.Linux.slnx -c Release
 ```
 
 See [build and deployment](./build-and-deployment.md) and [testing](./testing.md) for the separate commands and CI behaviour.

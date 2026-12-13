@@ -63,7 +63,7 @@ The repository implements a thin-host composition style. The Linux host loads co
 
 ```mermaid
 graph TB
-    subgraph Linux["HoneyGainCollector (net10.0)"]
+    subgraph Linux["HoneyGain.Collector.Linux (net10.0)"]
         PR[Program]
         RT[LinuxCollectorRuntime]
         PL[SystemProcessLauncher package]
@@ -91,7 +91,7 @@ graph TB
 
 The principal architecture boundaries are:
 - **Shared package:** HoneyGain.ImageRuntime owns image-runtime behaviour and exposes the public composition contracts.
-- **Linux host:** HoneyGainCollector loads settings, creates platform services, maps the architecture, and handles cancellation.
+- **Linux host:** HoneyGain.Collector.Linux loads settings, creates platform services, maps the architecture, and handles cancellation.
 - **Composition root:** `LinuxCollectorRuntime` wires the shared package services and the Linux HTTP and signal facilities.
 
 ## 🔄 Runtime Process
@@ -207,14 +207,14 @@ HoneyGain.ImageRuntime is the stable runtime boundary. The host depends on its p
 
 ```mermaid
 graph LR
-    Host[HoneyGainCollector] --> Runtime[HoneyGain.ImageRuntime]
+    Host[HoneyGain.Collector.Linux] --> Runtime[HoneyGain.ImageRuntime]
     Host --> Contracts[Package contracts]
     Contracts -.composed by.-> Host
     Runtime --> BCL[.NET Base Class Library]
 ```
 
 The principal dependency rules are:
-- `HoneyGainCollector` may reference `HoneyGain.ImageRuntime` and the BCL.
+- `HoneyGain.Collector.Linux` may reference `HoneyGain.ImageRuntime` and the BCL.
 - The host composes the package through its public APIs and owns no duplicate registry, extraction, persistence, runtime, or retry implementation.
 - HTTPS is used for every network boundary, and no secret value is written to the activity log.
 
@@ -256,7 +256,7 @@ The repository contains no bespoke test projects. HoneyGain.ImageRuntime supplie
 Execute the principal automated verification with:
 
 ```bash
-dotnet test HoneyGainCollector.slnx -c Release
+dotnet test HoneyGain.Collector.Linux.slnx -c Release
 ```
 
 ## ⚠️ Design Constraints
@@ -287,7 +287,7 @@ A new executor must keep the package launch-plan contract: it receives a `Runtim
 | Area | Path |
 |------|------|
 | Shared runtime | `HoneyGain.ImageRuntime` |
-| Linux host | `HoneyGainCollector` |
+| Linux host | `HoneyGain.Collector.Linux` |
 | Continuous integration | `.github/workflows` |
 
 ## 📚 Related Documentation

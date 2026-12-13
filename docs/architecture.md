@@ -4,7 +4,7 @@ This document complements the root [architecture document](../ARCHITECTURE.md) w
 
 ## Boundary
 
-`HoneyGainCollector` is a thin Linux host. `HoneyGain.ImageRuntime` owns registry access, extraction, persistence, process execution, logging, account retrieval, and retry orchestration.
+`HoneyGain.Collector.Linux` is a thin Linux host. `HoneyGain.ImageRuntime` owns registry access, extraction, persistence, process execution, logging, account retrieval, and retry orchestration.
 
 ```text
 Program and LinuxCollectorRuntime
