@@ -172,7 +172,7 @@ dotnet run --project HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj
 dotnet test HoneyGain.Collector.Linux.slnx -c Release
 ```
 
-The solution includes `HoneyGain.Collector.Linux.ArchitectureTests` and `HoneyGain.Collector.Linux.IntegrationTests`. Architecture tests validate project metadata, source conventions, assembly boundaries, naming and accessibility contracts, null/error-handling forms, configuration-key safety, and security-sensitive constructs. Integration tests exercise configuration, storage, registry protocol handling, tar extraction limits and traversal protection, runtime-plan construction, process execution, orchestrator responses, image reuse, startup failure, and cancellation with deterministic local fakes.
+The solution includes `HoneyGain.Collector.Linux.UnitTests`, `HoneyGain.Collector.Linux.ArchitectureTests`, and `HoneyGain.Collector.Linux.IntegrationTests`. Unit tests cover package contracts, configuration defaults, value records, runtime-platform mapping, runtime plans, path resolution, loader discovery, and settings persistence. Architecture tests validate project metadata, source conventions, assembly boundaries, naming and accessibility contracts, null/error-handling forms, configuration-key safety, and security-sensitive constructs. Integration tests exercise configuration, storage, registry protocol handling, tar extraction limits and traversal protection, runtime-plan construction, process execution, orchestrator responses, image reuse, startup failure, and cancellation with deterministic local fakes.
 
 ### Continuous Integration
 

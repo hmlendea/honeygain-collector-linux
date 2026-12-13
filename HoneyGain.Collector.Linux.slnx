@@ -2,4 +2,5 @@
   <Project Path="HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj" />
   <Project Path="HoneyGain.Collector.Linux.ArchitectureTests/HoneyGain.Collector.Linux.ArchitectureTests.csproj" />
   <Project Path="HoneyGain.Collector.Linux.IntegrationTests/HoneyGain.Collector.Linux.IntegrationTests.csproj" />
+  <Project Path="HoneyGain.Collector.Linux.UnitTests/HoneyGain.Collector.Linux.UnitTests.csproj" />
 </Solution>
