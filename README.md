@@ -107,9 +107,10 @@ The collector binds its configuration from `appsettings.json`, which is read fro
 The subsequent settings are recognised:
 | Section | Key | Type | Default | Required | Description |
 |---------|-----|------|---------|----------|-------------|
-| Account | `deviceName` | `string` | — | Yes | The device name that the orchestrator assigns to this host. |
-| Account | `orchestratorUrl` | `string` | — | Yes | The absolute HTTPS address of the gatherers orchestrator. |
-| Account | `orchestratorApiKey` | `string` | — | Yes | The bearer key that authorises the account request. |
+| Account | `orchestrator.deviceName` | `string` | — | Yes | The device name that the orchestrator assigns to this host. |
+| Account | `orchestrator.url` | `string` | — | Yes | The absolute HTTPS address of the HoneyGain Orchestrator. |
+| Account | `orchestrator.apiKey` | `string` | — | Yes | The bearer key that authorises the account request. |
+| Runtime | `imageRuntimeSettings.deviceName` | `string` | — | Yes | The device name passed to the extracted HoneyGain program. |
 | Behaviour | `retryIntervalMinutes` | `int` | `10` | No | The interval between a failure or an exit and the next run. |
 | Storage | `storageDirectory` | `string` | — | No | The directory that holds the images and the logs; empty stores them beside the executable. |
 | Image | `registryHost` | `string` | `registry-1.docker.io` | No | The host that serves manifests and layers. |
@@ -199,7 +200,8 @@ The solution contains a thin Linux host and delegates image-runtime behaviour to
 | Project | Type | Purpose |
 |---------|------|---------|
 | `HoneyGain.Collector.Linux` | Console application (`net10.0`) | Linux host: settings loading, composition, process launching, DNS discovery, and cancellation. |
-| `HoneyGain.ImageRuntime` | NuGet package (`1.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
+| `HoneyGain.ImageRuntime` | NuGet package (`2.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
+| `HoneyGain.Orchestrator.Client` | NuGet package (`1.0.0`) | Typed account assignment client for the HoneyGain orchestrator. |
 
 ### Directories
 

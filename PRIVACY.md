@@ -27,7 +27,7 @@ This document describes how HoneyGain Collector Linux at https://github.com/hmle
 
 Every deployment of HoneyGain Collector Linux is self-hosted. The project maintainers do not operate a collector instance on behalf of users, and the application does not send any data to the maintainers. The host operator controls the instance's configuration, local storage, logs, backups, access controls, preservation, and request handling, because the project does not control any of those functions.
 
-The application sends data only to the services that its configuration names: the Docker registry that serves the image, and the HoneyGain gatherers orchestrator that assigns the account credentials to the configured device. It has no telemetry, no crash reporting, no update check, and no analytics that report to the maintainers, and no such process exists to deactivate.
+The application sends data only to the services that its configuration names: the Docker registry that serves the image, and the HoneyGain Orchestrator that assigns the account credentials to the configured device. It has no telemetry, no crash reporting, no update check, and no analytics that report to the maintainers, and no such process exists to deactivate.
 
 ## 📥 Data We Handle
 
@@ -67,7 +67,7 @@ The application has built-in transfers to the services below. It has no other ex
 | Service or integration | Purpose | Data involved | Configuration or documentation |
 |-----------------------|---------|---------------|--------------------------------|
 | Docker registry (`registry-1.docker.io`, `auth.docker.io`) | Resolving and downloading the image | The public address of the host, as for any download | Configured in `appsettings.json` |
-| HoneyGain gatherers orchestrator | Assigning account credentials to the device | The device name and the orchestrator API key | Configured in `appsettings.json` |
+| HoneyGain Orchestrator | Assigning account credentials to the device | The device name and the orchestrator API key | Configured in `appsettings.json` |
 | HoneyGain, through the extracted program | Operating the HoneyGain account | The account credentials that the orchestrator assigned, and the traffic that the program produces | Configured by the operator |
 
 ## ⚙️ User Controls and Requests

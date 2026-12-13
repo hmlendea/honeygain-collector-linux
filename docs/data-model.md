@@ -2,7 +2,7 @@
 
 ## Settings
 
-`ImageRuntimeSettings` separates the bound configuration from the runtime account credentials. `Program` binds the `imageRuntimeSettings` section of `appsettings.json` to it, and the runtime-only `emailAddress` and `password` values are excluded from serialisation.
+`OrchestratorSettings` holds the persisted endpoint and API key. `ImageRuntimeSettings` holds the image configuration and runtime account credentials. `Program` binds both sections of `appsettings.json`; the runtime-only `emailAddress` and `password` values are excluded from serialisation.
 
 ## Image state
 

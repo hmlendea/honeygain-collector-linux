@@ -1,6 +1,6 @@
 # Documentation index
 
-HoneyGain Collector Linux is a .NET console application that obtains the configured HoneyGain account from the gatherers orchestrator, resolves the matching Docker image through HoneyGain.ImageRuntime, and supervises the extracted program as a native Linux process.
+HoneyGain Collector Linux is a .NET console application that obtains the configured HoneyGain account from the HoneyGain Orchestrator, resolves the matching Docker image through HoneyGain.ImageRuntime, and supervises the extracted program as a native Linux process.
 
 ## Start here
 

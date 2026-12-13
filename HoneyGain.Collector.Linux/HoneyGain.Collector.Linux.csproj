@@ -11,7 +11,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="HoneyGain.ImageRuntime" Version="1.0.0" />
+    <PackageReference Include="HoneyGain.ImageRuntime" Version="2.0.0" />
+    <PackageReference Include="HoneyGain.Orchestrator.Client" Version="1.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
