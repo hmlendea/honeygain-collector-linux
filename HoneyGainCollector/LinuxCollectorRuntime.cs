@@ -1,15 +1,16 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-using HoneyGainCollector.Core.Configuration;
-using HoneyGainCollector.Core.Logging;
-using HoneyGainCollector.Core.Registry;
-using HoneyGainCollector.Core.Runtime;
-using HoneyGainCollector.Core.Service;
-using HoneyGainCollector.Core.Storage;
+using HoneyGain.ImageRuntime.Configuration;
+using HoneyGain.ImageRuntime.Logging;
+using HoneyGain.ImageRuntime.Registry;
+using HoneyGain.ImageRuntime.Runtime;
+using HoneyGain.ImageRuntime.Service;
+using HoneyGain.ImageRuntime.Storage;
 
 using NuciLog;
 using NuciLog.Configuration;
@@ -19,42 +20,38 @@ using NuciWeb.HTTP;
 namespace HoneyGainCollector
 {
     /// <summary>
-    /// Composes and runs the collector on Linux.
+    /// Composes and runs the image runtime on Linux.
     /// </summary>
     internal sealed class LinuxCollectorRuntime : IDisposable
     {
-        private const string DefaultLogFileName = "honeygain-collector-linux.log";
         private const int StartupWindowSeconds = 20;
 
-        private readonly CollectorSettings settings;
-        private readonly ICollectorLog log;
+        private readonly ImageRuntimeSettings settings;
+        private readonly IImageRuntimeLog log;
         private readonly HttpClient httpClient;
-        private readonly CollectorPaths paths;
-        private readonly RuntimePlatform platform;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="LinuxCollectorRuntime"/> class.
         /// </summary>
         /// <param name="baseDirectory">The directory that holds the application and settings.</param>
-        /// <param name="settings">The effective settings.</param>
+        /// <param name="settings">The effective image runtime settings.</param>
         /// <param name="loggerSettings">The logger configuration loaded from appsettings.json.</param>
-        public LinuxCollectorRuntime(string baseDirectory, CollectorSettings settings, NuciLoggerSettings loggerSettings)
+        public LinuxCollectorRuntime(
+            string baseDirectory,
+            ImageRuntimeSettings settings,
+            NuciLoggerSettings loggerSettings)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentNullException.ThrowIfNull(settings);
             ArgumentNullException.ThrowIfNull(loggerSettings);
 
             this.settings = settings;
-            paths = new CollectorPaths(baseDirectory, settings.StorageDirectory);
-            platform = RuntimePlatform.FromArchitecture(HostArchitecture.GetName());
-
-            // NuciLog creates the log directory itself, but the directory is created first so that a
-            // storage directory without write permission fails before the runtime is composed.
+            ImageRuntimePaths paths = new(baseDirectory, settings.StorageDirectory);
             paths.EnsureCreated();
 
             if (string.IsNullOrWhiteSpace(loggerSettings.LogFilePath))
             {
-                loggerSettings.LogFilePath = DefaultLogFileName;
+                loggerSettings.LogFilePath = "honeygain-collector-linux.log";
             }
 
             if (!Path.IsPathFullyQualified(loggerSettings.LogFilePath))
@@ -69,10 +66,7 @@ namespace HoneyGainCollector
 
             NuciLogger logger = new(loggerSettings);
             logger.SetSourceContext<LinuxCollectorRuntime>();
-
-            // NuciLog already writes every record to the standard output, so the decorator echoes only
-            // the runtime output and never duplicates a collector record.
-            log = new ConsoleCollectorLog(new CollectorLog(logger));
+            log = new ImageRuntimeLog(logger);
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
@@ -85,26 +79,22 @@ namespace HoneyGainCollector
         /// <returns>A task that completes when the loop ends.</returns>
         public Task RunContinuouslyAsync(CancellationToken cancellationToken)
         {
-            IImageExtractor extractor = new ImageExtractor(
-                settings.MaximumExtractedBytes,
-                settings.MaximumArchiveEntries);
-
+            ImageRuntimePaths paths = new(AppContext.BaseDirectory, settings.StorageDirectory);
+            RuntimePlatform platform = RuntimePlatform.FromArchitecture(GetImageArchitecture());
             IRuntimeExecutor executor = new NativeRuntimeExecutor(
-                new SystemProcessLauncher(),
+                new HoneyGain.ImageRuntime.Processes.SystemProcessLauncher(),
                 log,
                 new NetworkInterfaceNameServerSource());
-
-            ImageCollector collector = new(
+            IImageRunner runner = new ImageRunner(
                 new RegistryClient(httpClient),
-                extractor,
+                new ImageExtractor(settings.MaximumExtractedBytes, settings.MaximumArchiveEntries),
                 executor,
                 log,
                 paths,
                 platform,
                 TimeSpan.FromSeconds(StartupWindowSeconds));
-
-            BackgroundCollector background = new(
-                collector,
+            IBackgroundImageRunner background = new BackgroundImageRunner(
+                runner,
                 new OrchestratorClient(httpClient, log),
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
@@ -114,5 +104,15 @@ namespace HoneyGainCollector
 
         /// <inheritdoc/>
         public void Dispose() => httpClient.Dispose();
+
+        private static string GetImageArchitecture()
+            => RuntimeInformation.ProcessArchitecture switch
+            {
+                Architecture.Arm => "arm",
+                Architecture.Arm64 => "arm64",
+                Architecture.X64 => "amd64",
+                _ => throw new PlatformNotSupportedException(
+                    "The current Linux architecture is not supported by the HoneyGain image.")
+            };
     }
 }

@@ -1,6 +1,6 @@
 # Startup and execution
 
-1. `Program.Main` binds `appsettings.json` and validates the required configuration.
-2. `LinuxCollectorRuntime` composes the HTTP client, the registry client, the extractor, the native executor, the image collector, and the background collector.
-3. `BackgroundCollector.RunContinuouslyAsync` requests the account, runs one image, observes the child process, and delays before the next iteration.
-4. `Ctrl+C` cancels the loop, the network requests, the extraction, the delay, and the process observation.
+1. `Program.Main` binds `appsettings.json` and validates required credentials.
+2. `LinuxCollectorRuntime` creates the package services and selects the host architecture.
+3. `BackgroundImageRunner.RunContinuouslyAsync` retrieves the account, runs the image, observes the child process, and delays before retrying.
+4. `Ctrl+C` or `SIGTERM` cancels the loop and the HTTP, extraction, delay, and process-observation operations.

@@ -47,12 +47,12 @@ A Linux console application that downloads the latest `honeygain/honeygain` imag
 
 - **Latest image tracking** — the registry tag is resolved on every run, and the platform manifest digest is recorded in the log.
 - **Architecture matching** — `arm`, `arm64`, and `x64` hosts select the matching `linux/arm`, `linux/arm64`, or `linux/amd64` manifest.
-- **Bounded extraction** — the total extracted size, the entry count, and the compression ratio are capped, and every entry is verified to remain inside the runtime root.
-- **Symbolic link handling** — absolute targets are retained inside the extracted file system, while relative targets are validated against the runtime root.
-- **Configuration file** — the device name, the orchestrator endpoint, the account assignment key, the retry interval, the storage directory, and the extraction bounds are edited in `appsettings.json`.
+- **Bounded extraction** — HoneyGain.ImageRuntime limits extracted size and archive entries, and validates archive paths.
+- **Shared runtime implementation** — registry access, extraction, persistence, runtime planning, process execution, logging, and retry orchestration are supplied by HoneyGain.ImageRuntime.
+- **Configuration file** — the device name, orchestrator endpoint, account assignment key, retry interval, storage directory, and extraction bounds are edited in `appsettings.json` under `imageRuntimeSettings`.
 - **Supervised execution** — the extracted program is started as a native Linux child process, its output is forwarded to the log, and it is restarted after a configurable interval.
 - **Graceful shutdown** — `Ctrl+C` cancels the download, the extraction, the retry delay, and the observation of the child process.
-- **Single stored image** — only the latest image version is kept; when a new digest is extracted the previous version is removed automatically.
+- **Single stored image** — the shared runtime retains only the active image version.
 - **Exit codes** — the process reports a configuration error, a runtime failure, and a clean shutdown through distinct exit codes.
 
 ## 🚀 Usage
@@ -65,7 +65,7 @@ The collector reads `appsettings.json` from its own directory, and stops cleanly
 
 ## ⚠️ Known Limitations
 
-- Only the Linux architectures published by the image and by the release helper are supported: `arm`, `arm64`, and `x64`.
+- Only the Linux architectures supported by HoneyGain.ImageRuntime and the published image are supported: `arm`, `arm64`, and `amd64`.
 - The extracted program is started directly, so the host must be capable of running the image binary natively, without emulation.
 - One collector instance manages one device name.
 - The collector downloads the complete image when the manifest digest changes.
@@ -174,11 +174,11 @@ dotnet test HoneyGainCollector.slnx -c Release
 
 ### Continuous Integration
 
-The `.NET` workflow restores, builds, and tests the solution on every push and pull request to `master`. Reproduce it locally with the build and test commands above.
+The `.NET` workflow restores and builds the solution on every push and pull request to `master`. Reproduce it locally with the build command above.
 
 ### Release
 
-Releases are produced by the [GitHub Release workflow](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/github-release.yml), which runs when a release is published. The workflow derives the version from the release tag, determines the .NET version from `HoneyGainCollector.Core/HoneyGainCollector.Core.csproj`, retrieves the upstream release helper from `https://raw.githubusercontent.com/hmlendea/dotnet-release-scripts/refs/heads/master/dotnet/10.0.sh`, and attaches the resulting archives to the GitHub release. The helper publishes every Linux runtime identifier that it defines, namely `linux-arm`, `linux-arm64`, and `linux-x64`.
+Releases are produced by the [GitHub Release workflow](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/github-release.yml), which runs when a release is published. The workflow derives the version from the release tag, determines the .NET version from `HoneyGainCollector/HoneyGainCollector.csproj`, retrieves the upstream release helper from `https://raw.githubusercontent.com/hmlendea/dotnet-release-scripts/refs/heads/master/dotnet/10.0.sh`, and attaches the resulting archives to the GitHub release. The helper publishes every Linux runtime identifier that it defines, namely `linux-arm`, `linux-arm64`, and `linux-x64`.
 
 **Note:** The release helper is retrieved and executed remotely by the workflow. Please review any external scripts before relying on them in your environment!
 
@@ -186,30 +186,26 @@ Releases are produced by the [GitHub Release workflow](https://github.com/hmlend
 
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
-| [.NET](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Determines the .NET version, restores, builds, and tests the solution on every push and pull request to `master`. |
+| [.NET](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Determines the .NET version, restores, builds, and smoke-tests the solution on every push and pull request to `master`. |
 | [GitHub Release](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the Linux release archives through the shared release helper and attaches them to a published release. |
 | [Security](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule. |
 
 ## 🗂️ Project Structure
 
-The solution separates the platform-independent core from the Linux host, and it carries unit, integration, and architecture test projects.
+The solution contains a thin Linux host and delegates image-runtime behaviour to HoneyGain.ImageRuntime.
 
 ### Projects and Packages
 
 | Project | Type | Purpose |
 |---------|------|---------|
 | `HoneyGainCollector` | Console application (`net10.0`) | Linux host: settings loading, composition, process launching, DNS discovery, and cancellation. |
-| `HoneyGainCollector.Core` | Class library (`net10.0`) | Registry client, bounded extraction, runtime planning, native execution, logging, and persistence. |
-| `HoneyGainCollector.Core.UnitTests` | Test project (`net10.0`) | Deterministic unit tests for the core contracts. |
-| `HoneyGainCollector.Core.IntegrationTests` | Test project (`net10.0`) | File-system, HTTP, extraction, runtime, retry, and end-to-end tests. |
-| `HoneyGainCollector.ArchitectureTests` | Test project (`net10.0`) | ArchUnit.NET and Roslyn fitness tests for architecture, source conventions, and project configuration. |
+| `HoneyGain.ImageRuntime` | NuGet package (`1.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
 
 ### Directories
 
 | Directory | Purpose |
 |-----------|---------|
 | `HoneyGainCollector/` | Linux composition root and entry point. |
-| `HoneyGainCollector.Core/` | Platform-independent collector behaviour. |
 | `docs/` | Architecture, behaviour, configuration, and maintenance documentation. |
 | `.github/workflows/` | Continuous integration, security scanning, and release delivery. |
 
@@ -253,7 +249,7 @@ The documentation describes the repository structure, the runtime flows, configu
 |----------|-------------|
 | [Documentation index](./docs/INDEX.md) | Master navigation for the repository documentation. |
 | [Quick start](./docs/quick-start.md) | Operator setup and contributor prerequisites. |
-| [Architecture](./docs/architecture.md) | Core, Linux host, composition, and ownership boundaries. |
+| [Architecture](./docs/architecture.md) | Shared package, Linux host, composition, and ownership boundaries. |
 | [Flows](./docs/flows/startup-and-execution.md) | Startup, image processing, persistence, and retry flows. |
 | [Testing](./docs/testing.md) | Test projects, commands, and host-validation boundaries. |
 

@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 using Microsoft.Extensions.Configuration;
 
-using HoneyGainCollector.Core.Configuration;
+using HoneyGain.ImageRuntime.Configuration;
 
 using NuciLog.Configuration;
 
@@ -30,8 +30,8 @@ namespace HoneyGainCollector
                 .AddEnvironmentVariables()
                 .Build();
 
-            CollectorSettings settings = new();
-            configuration.GetSection(CollectorSettings.SectionName).Bind(settings);
+            ImageRuntimeSettings settings = new();
+            configuration.GetSection(ImageRuntimeSettings.SectionName).Bind(settings);
 
             NuciLoggerSettings loggerSettings = new();
             configuration.GetSection(nameof(NuciLoggerSettings)).Bind(loggerSettings);
@@ -46,7 +46,7 @@ namespace HoneyGainCollector
             if (!settings.HasCredentials)
             {
                 Console.Error.WriteLine(
-                    "Configure collectorSettings in appsettings.json.");
+                    "Configure imageRuntimeSettings in appsettings.json.");
                 return 2;
             }
 

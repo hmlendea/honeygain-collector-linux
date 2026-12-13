@@ -2,7 +2,7 @@
 
 ## Local build
 
-The requirement is the .NET 10 SDK. The core and host projects target `net10.0`.
+The requirement is the .NET 10 SDK. The host project targets `net10.0`.
 
 ```bash
 dotnet build HoneyGainCollector.slnx -c Release
@@ -13,7 +13,7 @@ The release helper publishes the `linux-arm`, `linux-arm64`, and `linux-x64` run
 
 ## Continuous integration
 
-`.github/workflows/dotnet.yml` determines the .NET major version from the core project, restores, builds, and tests the solution on pushes and pull requests to `master`.
+`.github/workflows/dotnet.yml` determines the .NET major version from the host project, restores, and builds the solution on pushes and pull requests to `master`.
 
 `.github/workflows/security.yml` checks for vulnerable packages, runs CodeQL analysis over the C# source, and publishes results to code scanning on pushes, pull requests, and a weekly schedule.
 

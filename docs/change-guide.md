@@ -1,12 +1,12 @@
 # Change guide
 
-## Core behaviour
+## Shared runtime behaviour
 
-Change `HoneyGainCollector.Core` first. Preserve the interface contracts, add focused unit coverage, and add integration coverage when the file, HTTP, process, or archive behaviour changes.
+Change `HoneyGain.ImageRuntime` first. Preserve the interface contracts, add focused unit coverage, and add integration coverage when the file, HTTP, process, or archive behaviour changes.
 
 ## Linux behaviour
 
-Use `LinuxCollectorRuntime` as the composition root. Keep host types out of the core classes. Changes to the process launcher, the architecture mapping, or the name-server discovery require host validation.
+Use `LinuxCollectorRuntime` as the composition root. Keep host types out of host classes. Changes to the process launcher, the architecture mapping, or the name-server discovery require host validation.
 
 ## Registry or image format
 
@@ -14,11 +14,11 @@ Update the registry models, the address construction, the extraction, the runtim
 
 ## Settings
 
-When adding or renaming a configuration key, update `CollectorSettings`, the shipped `appsettings.json`, the tests, the README configuration, and this documentation. Treat the shipped `appsettings.json` as user data.
+When adding or renaming a configuration key, update `ImageRuntimeSettings`, the shipped `appsettings.json`, the README configuration, and this documentation. Treat the shipped `appsettings.json` as user data.
 
 ## Logging
 
-Add new operations or fields through the core logging types, avoid sensitive values, and verify the file output.
+Add new operations or fields through the package logging APIs, avoid sensitive values, and verify the file output.
 
 ## Documentation
 

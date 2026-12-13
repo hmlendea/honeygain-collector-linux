@@ -2,7 +2,7 @@
 
 ## Settings
 
-`CollectorSettings` separates the bound configuration from the runtime account credentials. `Program` binds the `collectorSettings` section of `appsettings.json` to it, and the runtime-only `emailAddress` and `password` values are excluded from serialisation.
+`ImageRuntimeSettings` separates the bound configuration from the runtime account credentials. `Program` binds the `imageRuntimeSettings` section of `appsettings.json` to it, and the runtime-only `emailAddress` and `password` values are excluded from serialisation.
 
 ## Image state
 
@@ -12,7 +12,7 @@ The effective image selection prefers the pointer target, then the newest comple
 
 ## Logs
 
-`NuciLog` writes line-oriented records to the configured log path, creates its parent directory, and retains rotated files. Every record contains an operation and operation status. `NuciLog` writes the formatted record to standard output; `ConsoleCollectorLog` forwards only raw runtime output.
+`NuciLog` writes line-oriented records to the configured log path, creates its parent directory, and retains rotated files. Every record contains an operation and operation status. `NuciLog` writes the formatted record to standard output; `ImageRuntimeLog` records runtime output through NuciLog.
 
 ## Runtime contract
 
