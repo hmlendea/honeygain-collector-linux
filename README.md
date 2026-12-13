@@ -58,7 +58,7 @@ A Linux console application that downloads the latest `honeygain/honeygain` imag
 ## 🚀 Usage
 
 ```bash
-./HoneyGainCollector
+./HoneyGain.Collector.Linux
 ```
 
 The collector reads `appsettings.json` from its own directory, and stops cleanly with `Ctrl+C`.
@@ -151,25 +151,25 @@ For the detailed description of how the application handles privacy and personal
 ```bash
 git clone https://github.com/hmlendea/honeygain-collector-linux.git
 cd honeygain-collector-linux
-dotnet restore HoneyGainCollector.slnx
+dotnet restore HoneyGain.Collector.Linux.slnx
 ```
 
 ### Build
 
 ```bash
-dotnet build HoneyGainCollector.slnx -c Release
+dotnet build HoneyGain.Collector.Linux.slnx -c Release
 ```
 
 ### Run
 
 ```bash
-dotnet run --project HoneyGainCollector/HoneyGainCollector.csproj
+dotnet run --project HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj
 ```
 
 ### Test
 
 ```bash
-dotnet test HoneyGainCollector.slnx -c Release
+dotnet test HoneyGain.Collector.Linux.slnx -c Release
 ```
 
 ### Continuous Integration
@@ -178,7 +178,7 @@ The `.NET` workflow restores and builds the solution on every push and pull requ
 
 ### Release
 
-Releases are produced by the [GitHub Release workflow](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/github-release.yml), which runs when a release is published. The workflow derives the version from the release tag, determines the .NET version from `HoneyGainCollector/HoneyGainCollector.csproj`, retrieves the upstream release helper from `https://raw.githubusercontent.com/hmlendea/dotnet-release-scripts/refs/heads/master/dotnet/10.0.sh`, and attaches the resulting archives to the GitHub release. The helper publishes every Linux runtime identifier that it defines, namely `linux-arm`, `linux-arm64`, and `linux-x64`.
+Releases are produced by the [GitHub Release workflow](https://github.com/hmlendea/honeygain-collector-linux/blob/master/.github/workflows/github-release.yml), which runs when a release is published. The workflow derives the version from the release tag, determines the .NET version from `HoneyGain.Collector.Linux/HoneyGain.Collector.Linuxollector.Linux.csproj`, retrieves the upstream release helper from `https://raw.githubusercontent.com/hmlendea/dotnet-release-scripts/refs/heads/master/dotnet/10.0.sh`, and attaches the resulting archives to the GitHub release. The helper publishes every Linux runtime identifier that it defines, namely `linux-arm`, `linux-arm64`, and `linux-x64`.
 
 **Note:** The release helper is retrieved and executed remotely by the workflow. Please review any external scripts before relying on them in your environment!
 
@@ -198,14 +198,14 @@ The solution contains a thin Linux host and delegates image-runtime behaviour to
 
 | Project | Type | Purpose |
 |---------|------|---------|
-| `HoneyGainCollector` | Console application (`net10.0`) | Linux host: settings loading, composition, process launching, DNS discovery, and cancellation. |
+| `HoneyGain.Collector.Linux` | Console application (`net10.0`) | Linux host: settings loading, composition, process launching, DNS discovery, and cancellation. |
 | `HoneyGain.ImageRuntime` | NuGet package (`1.0.0`) | Shared registry, extraction, persistence, runtime, logging, and retry orchestration. |
 
 ### Directories
 
 | Directory | Purpose |
 |-----------|---------|
-| `HoneyGainCollector/` | Linux composition root and entry point. |
+| `HoneyGain.Collector.Linux/` | Linux composition root and entry point. |
 | `docs/` | Architecture, behaviour, configuration, and maintenance documentation. |
 | `.github/workflows/` | Continuous integration, security scanning, and release delivery. |
 
@@ -230,7 +230,7 @@ After=network-online.target
 Type=simple
 User=honeygain
 WorkingDirectory=/opt/honeygain-collector
-ExecStart=/opt/honeygain-collector/HoneyGainCollector
+ExecStart=/opt/honeygain-collector/HoneyGain.Collector.Linux
 Restart=on-failure
 
 [Install]

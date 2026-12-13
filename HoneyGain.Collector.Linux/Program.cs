@@ -9,7 +9,7 @@ using HoneyGain.ImageRuntime.Configuration;
 
 using NuciLog.Configuration;
 
-namespace HoneyGainCollector
+namespace HoneyGain.Collector.Linux
 {
     /// <summary>
     /// Runs the HoneyGain Linux collector.

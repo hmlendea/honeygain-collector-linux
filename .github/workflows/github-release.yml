@@ -21,10 +21,10 @@ jobs:
     - name: Determine the .NET version
       id: dotnet
       run: |
-        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' HoneyGainCollector/HoneyGainCollector.csproj | head -n 1)"
+        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj | head -n 1)"
 
         if [[ -z "${TARGET_FRAMEWORK}" ]]; then
-          echo 'ERROR: Could not determine the .NET version from HoneyGainCollector/HoneyGainCollector.csproj.' >&2
+          echo 'ERROR: Could not determine the .NET version from HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj.' >&2
           exit 1
         fi
 
@@ -57,6 +57,6 @@ jobs:
     - name: Publish the release assets
       uses: softprops/action-gh-release@v2
       with:
-        files: HoneyGainCollector/bin/Release/honeygain-collector-linux_*
+        files: HoneyGain.Collector.Linux/bin/Release/honeygain-collector-linux_*
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

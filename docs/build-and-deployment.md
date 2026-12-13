@@ -5,8 +5,8 @@
 The requirement is the .NET 10 SDK. The host project targets `net10.0`.
 
 ```bash
-dotnet build HoneyGainCollector.slnx -c Release
-dotnet publish HoneyGainCollector/HoneyGainCollector.csproj -c Release -r linux-x64 --self-contained
+dotnet build HoneyGain.Collector.Linux.slnx -c Release
+dotnet publish HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj -c Release -r linux-x64 --self-contained
 ```
 
 The release helper publishes the `linux-arm`, `linux-arm64`, and `linux-x64` runtime identifiers as self-contained archives.

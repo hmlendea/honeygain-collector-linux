@@ -7,7 +7,7 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/HoneyGainCollector.slnx",
+                "${workspaceFolder}/HoneyGain.Collector.Linux.slnx",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
@@ -19,7 +19,7 @@
             "type": "process",
             "args": [
                 "publish",
-                "${workspaceFolder}/HoneyGainCollector/HoneyGainCollector.csproj",
+                "${workspaceFolder}/HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj",
                 "-c",
                 "Release",
                 "-r",
@@ -36,7 +36,7 @@
             "type": "process",
             "args": [
                 "test",
-                "${workspaceFolder}/HoneyGainCollector.slnx",
+                "${workspaceFolder}/HoneyGain.Collector.Linux.slnx",
                 "-c",
                 "Release",
                 "/property:GenerateFullPaths=true",

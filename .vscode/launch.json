@@ -2,10 +2,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "C#: HoneyGainCollector Debug",
+            "name": "C#: HoneyGain.Collector.Linux Debug",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/HoneyGainCollector/HoneyGainCollector.csproj"
+            "projectPath": "${workspaceFolder}/HoneyGain.Collector.Linux/HoneyGain.Collector.Linux.csproj"
         }
     ]
 }

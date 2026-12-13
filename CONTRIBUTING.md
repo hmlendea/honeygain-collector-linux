@@ -52,7 +52,7 @@ git clone https://github.com/hmlendea/honeygain-collector-linux.git
 cd honeygain-collector-linux
 
 # Install dependencies
-dotnet restore HoneyGainCollector.slnx
+dotnet restore HoneyGain.Collector.Linux.slnx
 ```
 
 #### Making Changes
@@ -60,7 +60,7 @@ dotnet restore HoneyGainCollector.slnx
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
 3. Make your changes.
-4. Run tests: `dotnet test HoneyGainCollector.slnx -c Release`
+4. Run tests: `dotnet test HoneyGain.Collector.Linux.slnx -c Release`
 5. Commit with clear and descriptive messages.
 6. Push to your fork.
 7. Open a Pull Request.
@@ -82,7 +82,7 @@ Follow the project's coding standards:
 
 ```bash
 # Build the application
-dotnet build HoneyGainCollector.slnx -c Release
+dotnet build HoneyGain.Collector.Linux.slnx -c Release
 ```
 
 ### Documentation

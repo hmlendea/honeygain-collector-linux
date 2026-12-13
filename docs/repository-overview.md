@@ -6,12 +6,12 @@ The repository builds a self-contained Linux console application that runs the H
 
 ## Entry points
 
-- `HoneyGainCollector/Program.cs` loads settings, handles cancellation, and maps exit codes.
-- `HoneyGainCollector/LinuxCollectorRuntime.cs` composes the package services with Linux configuration and HTTP facilities.
+- `HoneyGain.Collector.Linux/Program.cs` loads settings, handles cancellation, and maps exit codes.
+- `HoneyGain.Collector.Linux/LinuxCollectorRuntime.cs` composes the package services with Linux configuration and HTTP facilities.
 
 ## Project map
 
 | Project | Target | Responsibility |
 |---|---|---|
-| `HoneyGainCollector` | `net10.0` | Linux entry point and composition root. |
+| `HoneyGain.Collector.Linux` | `net10.0` | Linux entry point and composition root. |
 | `HoneyGain.ImageRuntime` | NuGet `1.0.0` | Registry, extraction, persistence, runtime, logging, and retry services. |

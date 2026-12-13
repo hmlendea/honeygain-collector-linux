@@ -17,7 +17,7 @@ using NuciLog.Configuration;
 
 using NuciWeb.HTTP;
 
-namespace HoneyGainCollector
+namespace HoneyGain.Collector.Linux
 {
     /// <summary>
     /// Composes and runs the image runtime on Linux.
