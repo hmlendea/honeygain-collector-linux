@@ -27,7 +27,7 @@ namespace HoneyGain.Collector.Linux
     /// <summary>
     /// Composes and runs the image runtime on Linux.
     /// </summary>
-    internal sealed class LinuxCollectorRuntime : IDisposable
+    internal sealed class LinuxCollectorRuntime : ILinuxCollectorRuntime
     {
         private const int StartupWindowSeconds = 20;
 
