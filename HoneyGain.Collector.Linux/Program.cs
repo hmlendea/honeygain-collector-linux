@@ -7,6 +7,8 @@ using Microsoft.Extensions.Configuration;
 
 using HoneyGain.ImageRuntime.Configuration;
 
+using HoneyGain.Orchestrator.Client.Configuration;
+
 using NuciLog.Configuration;
 
 namespace HoneyGain.Collector.Linux
@@ -33,6 +35,9 @@ namespace HoneyGain.Collector.Linux
             ImageRuntimeSettings settings = new();
             configuration.GetSection(ImageRuntimeSettings.SectionName).Bind(settings);
 
+            OrchestratorSettings orchestratorSettings = new();
+            configuration.GetSection(OrchestratorSettings.SectionName).Bind(orchestratorSettings);
+
             NuciLoggerSettings loggerSettings = new();
             configuration.GetSection(nameof(NuciLoggerSettings)).Bind(loggerSettings);
 
@@ -43,10 +48,14 @@ namespace HoneyGain.Collector.Linux
                 return 0;
             }
 
-            if (!settings.HasCredentials)
+            try
+            {
+                orchestratorSettings.Validate();
+            }
+            catch (ArgumentException)
             {
                 Console.Error.WriteLine(
-                    "Configure imageRuntimeSettings in appsettings.json.");
+                    "Configure orchestrator settings in appsettings.json.");
                 return 2;
             }
 
@@ -68,7 +77,11 @@ namespace HoneyGain.Collector.Linux
 
             try
             {
-                using LinuxCollectorRuntime runtime = new(baseDirectory, settings, loggerSettings);
+                using LinuxCollectorRuntime runtime = new(
+                    baseDirectory,
+                    settings,
+                    orchestratorSettings,
+                    loggerSettings);
                 await runtime.RunContinuouslyAsync(cancellation.Token).ConfigureAwait(false);
 
                 return 0;

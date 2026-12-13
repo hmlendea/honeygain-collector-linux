@@ -2,7 +2,7 @@
 
 ## Configure
 
-Set `deviceName`, `orchestratorUrl`, and `orchestratorApiKey` under `imageRuntimeSettings` in `appsettings.json`.
+Set `deviceName`, `url`, and `apiKey` under `orchestrator` in `appsettings.json`. Set the matching image `deviceName` under `imageRuntimeSettings`.
 
 ## Run
 

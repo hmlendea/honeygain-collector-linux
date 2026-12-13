@@ -7,4 +7,4 @@
 | HoneyGain program in the image | Child process | Runs the gathered account workload. | Yes |
 | Host networking | Local platform | DNS resolution and HTTPS egress. | Yes |
 
-Registry requests use HTTPS and bearer authentication after the anonymous token request. The orchestrator request is sent through `NuciAPI.Client` with a bearer API key and a client identifier, and its response is the `GetAccountByDeviceResponse` contract of the orchestrator. The collector does not implement a public HTTP server or controller API.
+Registry requests use HTTPS and bearer authentication after the anonymous token request. The orchestrator request is sent through `HoneyGain.Orchestrator.Client` with a bearer API key and a client identifier. The collector does not implement a public HTTP server or controller API.

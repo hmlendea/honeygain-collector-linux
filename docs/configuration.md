@@ -1,12 +1,12 @@
 # Configuration
 
-`appsettings.json` beside the executable is the configuration source. `Program.Main` binds `imageRuntimeSettings` to `ImageRuntimeSettings` and `nuciLoggerSettings` to `NuciLoggerSettings`. Package defaults apply to omitted values.
+`appsettings.json` beside the executable is the configuration source. `Program.Main` binds `orchestrator` to `OrchestratorSettings`, `imageRuntimeSettings` to `ImageRuntimeSettings`, and `nuciLoggerSettings` to `NuciLoggerSettings`. Package defaults apply to omitted values.
 
 | Key | Default | Required | Purpose |
 |---|---:|:---:|---|
-| `deviceName` | — | Yes | Orchestrator device name. |
-| `orchestratorUrl` | — | Yes | HTTPS orchestrator address. |
-| `orchestratorApiKey` | — | Yes | Account-assignment bearer key. |
+| `orchestrator.deviceName` | — | Yes | Orchestrator device name. |
+| `orchestrator.url` | — | Yes | HTTPS orchestrator address. |
+| `orchestrator.apiKey` | — | Yes | Account-assignment bearer key. |
 | `retryIntervalMinutes` | `10` | No | Delay between retries. |
 | `storageDirectory` | Empty | No | Image and log storage root. |
 | `imageRepository` | `honeygain/honeygain` | No | Image repository. |
